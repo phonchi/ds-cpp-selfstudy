@@ -92,7 +92,34 @@ OPTIONAL = '<p class="gr-skip">上課時只講本節的摘要，其餘留給自�
 
 
 # ---------------------------------------------------------------- P00 prologue
+# ---------------------------------------------------------------- P00 extras (補充)
+CLASSIFY = ('<p>描述一張圖時常用的形容詞，其實各自限制不同的東西，大多可以自由組合：</p>'
+    + table(['維度', '兩種情形', '限制的是什麼'], [
+        ['有向／無向（directed / undirected）', '邊有方向；邊沒有方向', '邊的方向'],
+        ['有權重／無權重（weighted / unweighted）', '每條邊帶一個數字；只看有沒有邊', '邊上的資訊'],
+        ['有循環／無循環（cyclic / acyclic）', '含有循環；不含循環（沿同一條無向邊來回不算）', '圖中有沒有循環'],
+        ['連通／不連通（connected / disconnected）', '任兩點之間都有路徑；有些點走不到', '頂點之間到不到得了'],
+        ['簡單／非簡單（simple / non-simple）', '沒有自環、沒有重複的邊；有', '邊的結構'],
+    ])
+    + '<p>所以「DAG」說的是「有向」加上「無循環」兩件事，它可以有權重也可以沒有，可以連通也可以不連通。講義開頭那張圖叫 simple weighted digraph，就是「簡單、有權重、有向」三個形容詞疊在一起。</p>'
+    + '<p><strong>DAG 和簡單有向圖不是同一件事。</strong>簡單有向圖不允許自環與重複的邊。本課程把邊集合 $E$ 定義成「集合」，本來就沒有重複的邊；DAG 又不允許循環，而自環本身就是長度 1 的循環，所以在這個定義下，DAG 一定是簡單有向圖。（如果允許重複的邊，兩條同向的 A→B 也沒有循環，這時無循環就不保證簡單。）反過來不成立：A→B→C→A 是簡單有向圖，但它有有向循環，不是 DAG。</p>'
+    + '<p>對照本課程的 <code>Graph</code>：<code>neighbors</code> 是 map，同一對 (from, to) 只能存一個權重，再呼叫一次 <code>addEdge</code> 只會更新權重，所以存不了重複的邊；<code>addEdge("A", "A")</code> 則會存下一個自環，程式不會阻止。</p>')
+
+CONNECT = ('<p><strong>無向圖</strong>的<strong>連通</strong>（connected）是指任兩個頂點之間都有一條路徑，不一定要有直接相連的邊。'
+    '任兩個不同頂點之間都直接有邊的圖叫<strong>完全圖</strong>（complete graph），要求比連通強得多。</p>'
+    + '<p><strong>有向圖</strong>要分兩種：</p>'
+    + ul(['<strong>強連通</strong>（strongly connected）：對任兩個頂點 $u$、$v$，沿著箭頭可以從 $u$ 走到 $v$，也可以從 $v$ 走到 $u$。後面的強連通元件（strongly connected component，SCC）就是用這個定義。',
+          '<strong>弱連通</strong>（weakly connected）：把所有箭頭當成沒有方向之後，得到的無向圖是連通的。'])
+    + '<p>兩個以上頂點的 DAG 可以是弱連通，也可以不連通，但<strong>不可能是強連通</strong>：如果兩個不同的頂點可以互相走到，$u \\leadsto v$ 接上 $v \\leadsto u$ 就回到了 $u$，這條封閉的路線裡一定含有有向循環。</p>')
+
+
 def prologue():
+    q = quiz('qGraphKinds', 'QUIZ · 圖的分類', '下列關於 DAG 的敘述，哪一個正確？', [
+        (True, '有兩個以上頂點的 DAG 不可能是強連通的。', '兩個不同頂點若能互相走到，兩段有向路徑接起來會回到出發點，其中一定含有有向循環，DAG 不允許。'),
+        (False, 'DAG 一定沒有權重。', '「有沒有權重」和「有沒有循環」是不同的維度，DAG 可以有權重。'),
+        (False, '簡單有向圖一定是 DAG。', 'A→B→C→A 沒有自環、沒有重複的邊，是簡單有向圖，但有有向循環。'),
+        (False, 'DAG 一定是連通的。', 'DAG 只要求沒有有向循環；兩個互不相連的頂點也是一個 DAG。'),
+    ])
     return f'''{figure('digraph')}
 <p>這張圖有六個頂點：</p>
 <p>$$V = \\{{ v_0, v_1, v_2, v_3, v_4, v_5 \\}}$$</p>
@@ -101,8 +128,10 @@ def prologue():
 <p><strong>子圖</strong>（subgraph）是從 $E$ 取一部分邊、從 $V$ 取一部分頂點所組成的圖。</p>
 <h3>路徑與循環的精確定義</h3>
 {ul(['<strong>路徑</strong>（path）是一串<strong>互不相同</strong>的頂點 $w_1, w_2, \\ldots, w_n$，對每個 $1 \\le i \\le n-1$ 都有 $(w_i, w_{i+1}) \\in E$。不看權重時，路徑長度是邊數 $n-1$；加權路徑長度是路上所有邊的權重和。上圖從 $v_3$ 到 $v_1$ 的路徑是 $(v_3, v_4, v_0, v_1)$，加權長度 7 + 1 + 5 = 13。允許頂點重複的更一般序列叫做 <strong>walk</strong>。',
-     '<strong>循環</strong>（cycle）是封閉的序列 $(w_1, w_2, \\ldots, w_n, w_1)$，其中 $w_1, \\ldots, w_n$ 互不相同，相鄰兩點之間都有邊。例如 $(v_5, v_2, v_3, v_5)$。沒有循環的圖叫做<strong>無循環圖</strong>；沒有循環的有向圖叫做 <strong>DAG</strong>（directed acyclic graph）。很多重要的問題，只要能用 DAG 表示，就能有效率地解決。',
+     '<strong>循環</strong>（cycle）是封閉的序列 $(w_1, w_2, \\ldots, w_n, w_1)$，其中 $w_1, \\ldots, w_n$ 互不相同，相鄰兩點之間都有邊。例如 $(v_5, v_2, v_3, v_5)$。沒有循環的圖叫做<strong>無循環圖</strong>；沒有循環的有向圖叫做<strong>有向無循環圖</strong>（directed acyclic graph，DAG）。很多重要的問題，只要能用 DAG 表示，就能有效率地解決。',
      '<strong>樹</strong>（tree）是連通、無循環的無向圖：任兩個頂點之間都有路徑，而且圖中沒有循環。下一章會詳細介紹各種樹。'])}
+{fold('圖的分類：幾個不同的維度', CLASSIFY)}
+{fold('連通、強連通與弱連通', CONNECT + q)}
 <p>下面的互動圖就是同一張有向加權圖，按按鈕可以標出上面的路徑與循環。</p>'''
 
 
@@ -152,13 +181,31 @@ def rep_adt():
 
 
 def rep_impl():
+    emplace_body = (
+        '<p><code>setVertex</code> 寫成 <code>vertices.emplace(key, Vertex(key))</code>，而不是 <code>vertices[key] = Vertex(key)</code>，差別在 key 已經存在的時候：</p>'
+        + table(['寫法', 'key 不存在', 'key 已經存在'], [
+            ['<code>vertices[key] = Vertex(key)</code>', '新增', '<span class="worst">用新的空頂點覆蓋</span>，原本的 <code>neighbors</code>、<code>color</code>、<code>distance</code>、<code>previous</code> 都不見'],
+            ['<code>vertices.emplace(key, Vertex(key))</code>', '新增', '<span class="best">什麼都不做</span>，保留原本的頂點'],
+        ])
+        + snippet('同一個 key 先 addEdge 再 setVertex', SETVERTEX_KEEP, OUT['setvertex_keep'], kind='run',
+                  note='A→B 這條邊先建立了頂點 A。之後再呼叫 setVertex("A")，存在檢查發現 A 已經在了，不會插入，所以 A 還有 1 個鄰居。下一行直接用 operator[] 賦值，以新的空頂點蓋掉 A，鄰居數才變成 0。')
+        + '<p>其實 <code>emplace</code> 本身遇到已存在的 key 就不會插入，講義多寫一個 <code>vertices.count(key) == 0</code> 的檢查，讀程式的人一眼就看得出「只在不存在時才建立」。</p>'
+        + '<p>另外，<code>addEdge</code> 最後一行用 <code>vertices[fromVert]</code> 取頂點。<code>operator[]</code> 在 key 不存在時會先用預設建構子建一個新頂點，所以 <code>Vertex</code> 必須有 <code>Vertex() {}</code>；前兩行已經保證兩個端點都存在，這裡不會真的新增頂點。</p>')
+    find_body = (
+        '<p><code>vertices.count(key)</code> 與 <code>vertices.find(key)</code> 都能檢查頂點在不在：</p>'
+        + table(['寫法', '回傳', '適合的用途'], [
+            ['<code>vertices.count(key)</code>', '0 或 1（map 的 key 不重複）', '只想知道在不在'],
+            ['<code>vertices.find(key)</code>', 'iterator；找不到時是 <code>vertices.end()</code>', '確認存在，同時要拿到那個 <code>Vertex</code>'],
+        ])
+        + '<p>如果要先確認存在再取用，<code>if (vertices.count(k)) { Vertex&amp; v = vertices[k]; … }</code> 會在 map 裡找兩次；用 <code>find</code> 只要找一次：</p>'
+        + snippet('find 只查一次', 'auto it = g.vertices.find("A");\nif (it != g.vertices.end()) {\n    Vertex& v = it->second;   // it->first is the key\n    cout << v.neighbors.size() << endl;\n}', kind='fragment'))
     return f'''<h3 id="dx-rep">C++ 實作：Vertex 與 Graph 類別</h3>
-<p>講義先用兩個精簡的類別說明想法。每個 <code>Vertex</code> 用 <code>map&lt;string, int&gt; neighbors</code> 把鄰居的 key 對應到邊的權重：<code>setNeighbor(other, weight)</code> 加入或更新這組對應，<code>getNeighbor(other)</code> 在邊存在時取回權重，不存在時回傳 −1。</p>
+<p>本章的程式實際 <code>#include</code> 的是課程標頭 <code>pythonds3/cppds/graph.hpp</code>，內容和下面講義的兩個類別相同；只有 <code>distance</code> 的初值，標頭寫成 <code>numeric_limits&lt;int&gt;::max()</code>，值和 <code>INT_MAX</code> 一樣。每個 <code>Vertex</code> 用 <code>map&lt;string, int&gt; neighbors</code> 把鄰居的 key 對應到邊的權重；程式直接讀寫公開的 <code>neighbors</code>。已知 0→1 這條邊存在時，<code>g.vertices["0"].neighbors["1"]</code> 讀到的就是它的權重；邊不存在時，<code>[]</code> 會順手新增一筆權重 0 的資料，所以只想查有沒有邊時，要用 <code>count</code> 或 <code>find</code>。<code>color</code>、<code>distance</code>、<code>previous</code> 三個欄位是給後面的 BFS、DFS、Dijkstra 與 Prim 記錄走訪狀態用的；<code>distance</code> 一開始是 <code>INT_MAX</code>，代表還沒從起點走到。</p>
 {listing('講義程式：Vertex 類別', '講義 08 · Vertex', VERTEX_LECTURE)}
-<p><code>Graph</code> 也用 <code>map&lt;string, Vertex&gt; vertices</code> 把頂點的 key 對應到 <code>Vertex</code> 物件。range-based for 迴圈走過的是 key／value 對；<code>vertices.count(key)</code> 檢查頂點是否存在。</p>
+<p><code>Graph</code> 也用 <code>map&lt;string, Vertex&gt; vertices</code> 把頂點的 key 對應到 <code>Vertex</code> 物件。range-based for 迴圈走過的是 key／value 對；<code>vertices.count(key)</code> 檢查頂點是否存在，標頭的 <code>setVertex</code> 與 <code>addEdge</code> 都是直接呼叫它。</p>
 {listing('講義程式：Graph 類別', '講義 08 · Graph', GRAPH_LECTURE)}
-<p>本章的程式實際 <code>#include</code> 的是課程標頭 <code>pythonds3/cppds/graph.hpp</code>。標頭裡的 <code>Vertex</code> 沒有 <code>getNeighbor</code>／<code>setNeighbor</code>，程式直接讀寫公開的 <code>neighbors</code>；它另外多了 <code>color</code>、<code>distance</code>、<code>previous</code> 三個欄位，給後面的 BFS、DFS、Dijkstra 與 Prim 使用。<code>distance</code> 一開始是 <code>INT_MAX</code>，代表還沒從起點走到。</p>
-{listing('課程標頭 graph.hpp 的 Vertex 與 Graph', 'pythonds3/cppds/graph.hpp', HEADER_GRAPH, kind='header')}
+{fold('setVertex 為什麼用 emplace：不會蓋掉已經存在的頂點', emplace_body)}
+{fold('count 與 find：只檢查，還是要順便取出頂點', find_body)}
 <h3>建立講義的範例圖</h3>
 <p>先建立編號 0 到 5 的六個頂點，再看 <code>vertices</code> 裡有什麼：每個 key 都對應一個 <code>Vertex</code> 物件。</p>
 {lecture_program('講義完整程式：setVertex 建立六個頂點', '講義 08 · setVertex', SETVERTEX_MAIN, OUT['setvertex'],
@@ -169,6 +216,24 @@ def rep_impl():
 
 
 # ---------------------------------------------------------------- P02 word ladder
+# ---------------------------------------------------------------- P02 extras (補充)
+WL_BUCKET = ('<p><strong>放進 bucket 時不會互相覆蓋。</strong><code>buckets[bucket]</code> 在標籤第一次出現時建立一個空的 <code>set</code>，之後回傳同一個 set 的參考；<code>.insert(word)</code> 是往這個 set 裡加一個單字。例如 CAT、BAT、HAT 依序放進 <code>_AT</code>，最後 <code>buckets["_AT"]</code> 是 {BAT, CAT, HAT}。寫成 <code>buckets[bucket] = {word}</code> 才會把整個 set 換掉。</p>'
+    + '<p><strong>每對單字有兩條方向相反的邊。</strong>第二段迴圈的 <code>word1</code>、<code>word2</code> 都走過整個 set，所以 CAT 與 BAT 會被處理兩次：一次是 <code>addEdge("CAT", "BAT")</code>，一次是 <code>addEdge("BAT", "CAT")</code>。<code>addEdge</code> 只加一個方向，兩個方向各加一次，合起來就是一條無向邊。這也合理：CAT 改一個字母能變成 BAT，BAT 也能變回 CAT。</p>'
+    + '<p>一個有 $k$ 個單字的 bucket 會存 $k(k-1)$ 筆有向的相鄰資料，也就是 $k(k-1)/2$ 條無向邊：bucket 裡任兩個單字都直接相連，形成一個完全圖。<code>_AT</code> 有 3 個單字，產生 6 筆有向資料、3 條無向邊。</p>')
+
+WL_ISOLATED = ('<p><code>buildGraph</code> 只在第二段迴圈呼叫 <code>addEdge</code>，頂點是 <code>addEdge</code> 順便建立的。如果某個單字跟其他單字都差兩個字母以上，它所在的每個 bucket 都只有它自己，就永遠不會被加進圖裡。</p>'
+    + snippet('buildGraph 漏掉沒有鄰居的單字', BUILDGRAPH_ISOLATED, OUT['wl_isolated'], kind='run',
+              note='dog 和其他三個字都差三個字母，所以四個單字只建出三個頂點。這時呼叫 bfs(g, "dog") 會因為起點不在圖裡而丟出 invalid_argument。')
+    + '<p>要讓每個單字都成為頂點（即使沒有鄰居），可以在第一段迴圈裡先呼叫 <code>theGraph.setVertex(word)</code>。<code>setVertex</code> 遇到已存在的 key 什麼都不做，所以多呼叫幾次也沒關係。</p>')
+
+WL_COST = ('<p>設有 $n$ 個單字，單字長度固定（例如都是四個字母），而且只用 26 個英文字母：</p>'
+    + ul(['<strong>兩兩比較</strong>：每個單字都和其他所有單字比，共 $n(n-1)$ 次，5,110 個字約 2,610 萬次，就是正文的數字；每對只比一次也還有一半。每次比較固定幾個字母，是 $O(n^2)$。',
+          '<strong>bucket 法，第一段</strong>：每個單字產生固定個數的標籤，共 $O(n)$ 次放進 bucket。',
+          '<strong>bucket 法，第二段</strong>：標籤最多 $O(n)$ 個。同一個 bucket 的單字只差在底線那一格，那一格最多 26 種字母，所以<strong>每個 bucket 最多 26 個單字</strong>，雙層迴圈每個 bucket 最多跑 $26^2$ 次，是常數。總共 $O(n)$ 次 <code>addEdge</code>。'])
+    + '<p>第二段雖然有三層迴圈，裡面兩層的次數有固定上限，不會隨 $n$ 變大，所以不能看到三層迴圈就說是 $O(n^3)$。真正省下時間的是：把「全部單字兩兩比較」縮小成「只在小小的 bucket 裡兩兩比較」。</p>'
+    + '<p>上面把每次放進 bucket、每次 <code>addEdge</code> 都當成常數時間。課程用的是有序的 <code>map</code> 與 <code>set</code>，每次查詢或插入還要 $O(\\log n)$，所以照這份程式算是 $O(n \\log n)$；改用 <code>unordered_map</code>、<code>unordered_set</code>，平均就是 $O(n)$。兩種寫法都遠比 $O(n^2)$ 好。</p>')
+
+
 def word_ladder():
     return f'''<p>先看一個叫 <strong>word ladder</strong> 的謎題：把 FOOL 變成 SAGE，每次只能改<strong>一個字母</strong>，而且每一步都必須是真正的英文單字，不能變成不存在的字。下面是一種解法：</p>
 <div class="pseudo-code gr-ladder">FOOL
@@ -194,6 +259,9 @@ SAGE</div>
 {ul(['第一段迴圈：每個長度為 L 的單字產生 L 個標籤，例如 <code>word.substr(0, i) + "_" + word.substr(i + 1)</code> 把第 i 個字母換成底線。',
      '第二段迴圈：同一個 bucket 裡任兩個不同的單字之間都加一條邊。兩個方向各加一次，所以這張圖是用有向邊表示的無向圖。'])}
 <p>5,110 個單字的相鄰矩陣會有 $5{{,}}110^2 = 26{{,}}112{{,}}100$ 格。<code>buildGraph()</code> 只存了 53,286 筆有向的相鄰資料（26,643 組無向的單字對），大約只佔那些格子的 0.20%，所以這張圖非常稀疏。</p>
+{fold('bucket 裡的單字怎麼連成邊', WL_BUCKET)}
+{fold('沒有鄰居的單字不會出現在圖裡', WL_ISOLATED)}
+{fold('bucket 法比兩兩比較快多少', WL_COST)}
 <h3>互動：在 15 個單字上找最短的 word ladder</h3>
 <p>下面的互動圖已經用 bucket 法建好圖。選起點與終點，按「找最短路徑」就會執行下一節的 BFS。</p>'''
 
@@ -204,7 +272,7 @@ def bfs_intro():
 <p>BFS 把每個頂點塗成白、灰、黑三種顏色之一。頂點建立時都是白色，代表還沒被發現；第一次被發現時塗成灰色；BFS 把它完全探索完之後塗成黑色。所以黑色頂點不會有白色的鄰居；灰色頂點則可能還有白色鄰居，表示還有頂點要探索。</p>
 <p>下面的 <code>bfs()</code> 使用前面的相鄰串列表示法，另外用一個<strong>佇列</strong>（queue）決定下一個要探索的頂點。佇列是關鍵，原因馬上會看到。</p>
 {listing('講義程式：bfs', '講義 08 · bfs', BFS_LECTURE)}
-<p>BFS 用到 <code>Vertex</code> 類別的三個額外資料成員：<code>distance</code>、<code>previous</code> 與 <code>color</code>。它們是公開成員，演算法直接讀取與修改。標頭 <code>graph_algos.hpp</code> 裡的版本在開始前先把每個頂點重設為白色、距離 <code>INT_MAX</code>（還走不到）、沒有前一個頂點（空字串），然後把起點的 distance 設為 0，並且<strong>在放進佇列之前</strong>先把起點塗成灰色，再從 FIFO 佇列的前端一個一個取出來探索。</p>
+<p>BFS 用到 <code>Vertex</code> 類別的三個額外資料成員：<code>distance</code>、<code>previous</code> 與 <code>color</code>。它們是公開成員，演算法直接讀取與修改。每次執行 BFS 之前，先把每個頂點重設為白色、距離 <code>INT_MAX</code>（還走不到）、沒有前一個頂點（空字串）；接著把起點的 distance 設為 0，並且<strong>在放進佇列之前</strong>先把起點塗成灰色，再從 FIFO 佇列的前端一個一個取出來探索。課程標頭裡的 <code>bfs</code> 另外先檢查起點在不在圖中，不在就丟出 <code>invalid_argument</code>。</p>
 {listing('課程標頭 graph_algos.hpp 的 bfs', 'pythonds3/cppds/graph_algos.hpp · bfs', HEADER_BFS, kind='header')}
 <p>檢查相鄰串列上的每個頂點時，先看它的顏色。如果是白色，會做四件事：</p>
 {ol(['把這個還沒探索的頂點 <code>neighbor</code> 塗成灰色。',
@@ -215,7 +283,38 @@ def bfs_intro():
 <p>選一個起點按「開始」，觀察佇列的變化：距離 $k$ 的頂點全部出列之前，距離 $k+1$ 的頂點只會排在佇列後面等。右邊的程式會標出目前執行到哪一行。</p>'''
 
 
+# ---------------------------------------------------------------- P03 extras (補充)
+BFS_WHY = ('<p>BFS 一層一層處理：先處理完距離 0 的起點，再處理所有距離 1 的頂點，然後是距離 2……。假設 BFS 第一次發現頂點 G 時，把它的 distance 記成 3；如果有一條只要 2 條邊的路 S→X→G，X 在第 1 層，BFS 處理 X 時就會發現 G、把 distance 記成 2，和前面的假設矛盾。所以<strong>頂點第一次被發現時，走的就是邊數最少的路徑</strong>，之後也不會再改它的 distance。</p>'
+    + table(['圖的種類', 'BFS 保證邊數最少？', '保證總權重最小？'], [
+        ['無權重的無向圖', '<span class="best">是</span>', '沒有權重，不適用'],
+        ['無權重的有向圖', '<span class="best">是</span>', '沒有權重，不適用'],
+        ['每條邊權重都相同的正數', '<span class="best">是</span>', '<span class="best">是</span>（總權重 = 邊數 × 權重）'],
+        ['權重不全相同', '是', '<span class="worst">不保證</span>；權重都不是負數時，改用 Dijkstra'],
+    ])
+    + '<p>BFS 找到的一定是「經過的邊數」最少的路徑，有向圖、無向圖都一樣。要讓這條路徑也是總權重最小的最短路徑，關鍵是<strong>沒有權重</strong>（或權重都是相同的正數），不是無向。權重不同時，邊數最少的路徑不一定總權重最小，例如 A→C 直接一條權重 10 的邊，A→B→C 兩條權重 2 的邊；BFS 會選前者。</p>')
+
+BFS_COUNT = ('<p>外層 <code>while</code> 跑幾次、內層 <code>for</code> 跑幾次，要分開數：</p>'
+    + ul(['頂點只有在白色時才會塗灰並放進佇列，所以每個頂點<strong>最多進出佇列一次</strong>，外層迴圈最多 $|V|$ 次。',
+          '內層迴圈每次只走<strong>目前這個頂點</strong>的 <code>neighbors</code>，不是走全部的邊。要數的是所有頂點加起來總共走了幾次。'])
+    + '<p>內層迴圈數的是<strong>相鄰資料的筆數</strong>：每筆有向的相鄰資料只在它的起點出列時掃一次。以下面這張沒有自環的無向圖為例（每條無向邊在 <code>neighbors</code> 裡兩個方向各存一筆），$|V| = 4$、$|E| = 5$：</p>'
+    + table(['出列的頂點', 'neighbors', '內層迴圈次數'], [
+        ['A', 'B, D', '2'], ['B', 'A, C, D', '3'], ['C', 'B, D', '2'], ['D', 'A, B, C', '3'], ['<strong>合計</strong>', '', '<strong>10</strong>'],
+    ])
+    + '<p>合計正好是 $2|E|$。這是<strong>握手定理</strong>（handshaking lemma）：無向圖所有頂點的度數加起來是 $\\sum_{v} \\deg(v) = 2|E|$，因為每條邊被兩個端點各數一次。有向圖則是出度總和 $\\sum_{v} \\deg^{+}(v) = |E|$。所以內層迴圈<strong>累計</strong>是 $O(|E|)$，不是每一輪都 $O(|E|)$。</p>'
+    + '<p>再細看 <code>if (neighbor.color == "white")</code>：條件的檢查每筆相鄰資料做一次，共 $O(|E|)$；條件成立後的四個更新（塗灰、distance、previous、入佇列）每個頂點最多做一次，共 $O(|V|)$。加上一開始重設所有頂點的 $O(|V|)$，總共 $O(|V|+|E|)$。巢狀迴圈的複雜度不一定是兩個次數相乘，要看內層累計執行了幾次。</p>'
+    + '<p>以上把「用 key 找到 <code>Vertex</code>」當成常數時間。課程的 <code>vertices</code> 是有序 <code>map</code>，每次 <code>g.vertices[key]</code> 要 $O(\\log|V|)$，所以這份程式嚴格算是 $O((|V|+|E|)\\log|V|)$；用陣列編號或 <code>unordered_map</code>（平均）存頂點，才是 $O(|V|+|E|)$。</p>')
+
+BFS_TREE = ('<p>BFS 沒有另外建一個樹的類別。頂點 $v$ 第一次由 $u$ 發現時，程式寫 <code>neighbor.previous = currentKey</code>，等於把 $u$ 設為 $v$ 的父節點，邊 $(u, v)$ 就是一條<strong>樹邊</strong>（tree edge）。每個頂點只會被發現一次，所以起點沒有父節點、其他走得到的頂點恰好有一個父節點，這些 previous 連結組成一棵以起點為根的樹，<code>traverse</code> 就是沿著它往根走。</p>'
+    + '<p>這棵樹什麼時候包含所有頂點、和 DFS 的樹有什麼不同，見 DFS 一節的「BFS 樹、DFS 樹與搜尋森林」。</p>')
+
+
 def bfs_trace():
+    q = quiz('qBfsKind', 'QUIZ · BFS 適用在哪種圖', 'BFS 找到的路徑，在哪一種圖上保證就是最短路徑？', [
+        (True, '沒有權重（或每條邊權重都是相同的正數）的圖，不論有向或無向。', 'BFS 一層一層擴散，第一次發現頂點時的層數就是最少邊數；沒有權重時，邊數最少就是最短，和邊有沒有方向無關。'),
+        (False, '只有無向圖；有向圖要改用 DFS。', '有向圖一樣一層一層擴散，只是只能順著箭頭走。DFS 不保證最短。'),
+        (False, '權重各不相同的圖，而且找到的是總權重最小的路徑。', 'BFS 不看權重，邊數最少不等於總權重最小；權重不同且都不是負數時，要用 Dijkstra。'),
+        (False, '只有 DAG，因為有循環時 BFS 會停不下來。', '顏色檢查讓每個頂點只進佇列一次，有循環也會停。'),
+    ])
     q_note = ('BFS 樹裡 sage 的上一個是 page，所以印出 sage->page->pale->…；開頭列的解法經過 sale 與 pole，同樣是 6 步。'
               '距離 5 的 page 與 sale 都和 sage 相鄰，BFS 先從 page 發現 sage，就把 previous 設成 page。')
     return f'''<h3>在單字圖上追蹤 BFS</h3>
@@ -236,14 +335,54 @@ def bfs_trace():
                  note='距離就是 BFS 樹的層數：cool、foil、foul、pool 在第 1 層，sage 在第 6 層。')}
 <h3>BFS 的分析</h3>
 <p>先看 <code>while</code> 迴圈：每個頂點必須是白色才會被檢查並加進佇列，所以迴圈最多對每個頂點執行一次，也就是最多 $|V|$ 次，得到 $O(|V|)$。巢狀在裡面的 <code>for</code> 迴圈，對每條邊最多執行一次，最多 $|E|$ 次：每個頂點最多出列一次，而從 $u$ 到 $v$ 的邊只在 $u$ 出列時被檢查。這部分是 $O(|E|)$，兩個迴圈合起來是 $O(|V| + |E|)$。</p>
-<p>BFS 只是工作的一部分。沿著 previous 從目標走回起點是另一部分，最壞的情況是整張圖是一條長鏈，要走過所有頂點，花 $O(|V|)$；一般情況只會走過 $|V|$ 的一部分。最後，至少在這個問題裡，還要加上建立整張圖的時間。</p>'''
+<p>BFS 只是工作的一部分。沿著 previous 從目標走回起點是另一部分，最壞的情況是整張圖是一條長鏈，要走過所有頂點，花 $O(|V|)$；一般情況只會走過 $|V|$ 的一部分。最後，至少在這個問題裡，還要加上建立整張圖的時間。</p>
+{fold('為什麼 BFS 找到的一定是邊數最少的路徑', BFS_WHY)}
+{fold('兩層迴圈，為什麼不是 O(|V||E|)', BFS_COUNT)}
+{fold('previous 就是一棵 BFS 樹', BFS_TREE)}
+{q}'''
 
 
 # ---------------------------------------------------------------- P04 knight's tour
+# ---------------------------------------------------------------- P04 extras (補充)
+KT_COUNT = ('<p>8×8 棋盤上<strong>有方向的 tour</strong> 共有 19,591,828,170,979,904 條（OEIS A165134），約為 $1.96 \\times 10^{16}$。終點能一步跳回起點（封閉）與不能跳回（開放）的 tour 都算，同一條路線正著走、倒著走算兩種。</p>'
+    + '<p>有些資料會看到 $10^{35}$ 這個量級（約 $1.305 \\times 10^{35}$，Mordecki 2001），那是一個<strong>上界</strong>：真正的個數不會超過它，但它比實際個數大了將近 19 個數量級，後來的研究已經算出精確值。</p>'
+    + '<p>至於「可能要試過極大量走不下去的部分路徑」，可以從搜尋樹的大小看出來：固定起點後，每一步最多 8 種走法，粗略的上界是 $8^{63} \\approx 7.85 \\times 10^{56}$。上界很大不代表實際一定要試那麼多，但它說明了暴力搜尋的規模可能非常大。</p>')
+
+KT_VS_DFS = (table(['', '騎士巡遊的 DFS（帶回溯）', '一般的 DFS'], [
+        ['目標', '找一條每個頂點恰好走一次的路徑', '走過所有走得到的頂點'],
+        ['「走過」的範圍', '<strong>目前這條路徑</strong>', '<strong>整次搜尋</strong>'],
+        ['灰色的意思', '在目前這條路徑上', '已發現、還沒探索完'],
+        ['退回時', '失敗就塗回<strong>白色</strong>，別的路徑可以再用', '塗成<strong>黑色</strong>，不會再走'],
+        ['同一個頂點能不能出現在搜尋樹的不同分支', '可以', '不行'],
+        ['時間', '最壞是指數時間', '$O(|V|+|E|)$'],
+    ])
+    + '<p>兩者都會分岔、都會遞迴返回，差別不在有沒有回溯，而在<strong>返回時有沒有把頂點的狀態撤銷</strong>。一般的 DFS 搜尋的是圖的<strong>頂點</strong>，每個頂點處理一次；騎士巡遊的 DFS 搜尋的是圖中可能的<strong>路徑</strong>，路徑的數量隨頂點數指數成長，這就是兩者時間差這麼多的原因。</p>')
+
+KT_UNDO = ('<p>回溯的模式可以記成<strong>選擇 → 探索 → 撤銷</strong>（choose → explore → undo）。<code>knightTour</code> 裡對應的程式：</p>'
+    + table(['步驟', '程式', '作用'], [
+        ['選擇', '<code>color = "gray"</code>、<code>path.push_back(uKey)</code>', '把這一格放進目前的路徑'],
+        ['探索', '對每個白色鄰居遞迴呼叫', '從這一格繼續往下找'],
+        ['撤銷', '<code>if (!done) { path.pop_back(); color = "white"; }</code>', '這一格走不通，把它從路徑拿掉、恢復成沒走過'],
+    ])
+    + '<p>撤銷的兩行只是把狀態還原，真正回到上一個頂點的是 <code>return done;</code>（這時 <code>done</code> 是 <code>false</code>）：上一層收到 <code>false</code>，就繼續它的 <code>for</code> 迴圈，試下一個鄰居。</p>'
+    + '<p>例如目前的路徑是 A→B→C，C 是死路：C 那一層把 C 移出 path（剩 [A, B]）、塗回白色，回傳 <code>false</code>；B 那一層接著試下一個鄰居 D，路徑變成 [A, B, D]。之後 C 還可以出現在這條路徑的後面，下面的小例子最後的路徑正是 [A, B, D, E, F, C]。</p>'
+    + ul(['少了 <code>path.pop_back()</code>：走不通的格子會留在路徑裡，最後印出的路徑是錯的。',
+          '少了塗回白色：別的路徑再也不能經過這一格，可能因此錯過正確的解。'])
+    + '<p>一般的 DFS 也會遞迴返回，但不做撤銷，頂點走完就是黑色。</p>')
+
+KT_FRACTION = ('<p>設整棵搜尋樹有 $k^N$ 個節點，而我們只需要探索其中比例 $c$（$0 < c \\le 1$）的節點就能找到一個解，實際探索的節點數是 $c \\cdot k^N$。只要 $c$ 是不隨棋盤大小改變的常數，$c \\cdot k^N$ 仍然是 $O(k^N)$：探索 10% 或 0.001%，都只是把指數函數乘上一個常數，不會讓它變成多項式。</p>'
+    + '<p>這段推論假設了比例 $c$ 是常數，但沒有證明這件事。如果某個搜尋策略讓需要探索的節點只跟 $N$ 成正比，比例 $c$ 就會隨 $N$ 變大而急速變小，實際的工作量也就不是指數。Warnsdorff 在實務上就很接近這種情況：它常常只要很少的回溯就找到解，但沒有人保證最壞情況也是如此。比較穩妥的讀法是：<strong>提早停止不一定能消除指數成長，尤其是最壞情況</strong>。</p>')
+
+KT_WARN = ('<p>Warnsdorff 規則是一種<strong>最受限制的先處理</strong>（most constrained first）策略。假設騎士在 U，可以去 A 或 B：A 只剩 1 個白色鄰居，B 還有 5 個。現在不去 A，之後能到 A 的路可能全被用掉，A 就永遠到不了；B 的選擇多，晚一點再去還來得及。</p>'
+    + '<p><code>orderByAvail</code> 裡數的是<strong>目前</strong>還剩幾個白色鄰居（可用度數），不是棋盤上原本的度數，所以同一格在搜尋的不同時刻，排名可能不一樣。角落與邊緣原本的走法就少（角落只有 2 種），這條規則自然會先把它們處理掉。</p>'
+    + '<p>它只改變嘗試鄰居的<strong>順序</strong>，沒有刪掉任何分支：搭配完整的回溯，還是會在必要時試遍所有可能，不會漏掉解；但最壞情況的時間仍然可能是指數。同樣的想法也用在數獨、限制滿足問題（constraint satisfaction problem，CSP）等組合搜尋問題。</p>')
+
+
 def knight():
     big = ('這個式子的量級約是 $k^N$。5×5 的棋盤深度是 25 層，平均分支因子 $k = 3.8$，$3.8^{25} \\approx 3.12 \\times 10^{14}$，搜尋樹的節點數就是這個量級。'
            '6×6 的棋盤 $k = 4.4$，$4.4^{36} \\approx 1.5 \\times 10^{23}$；一般 8×8 的棋盤 $k = 5.25$，$5.25^{64} \\approx 1.2 \\times 10^{46}$。')
-    return f'''<p>另一個經典問題叫<strong>騎士巡遊</strong>（knight's tour），可以用來說明第二種常見的圖演算法。這個謎題在西洋棋盤上只用一個棋子：騎士。目標是找出一串走法，讓騎士<strong>每一格恰好走過一次</strong>，這樣的一串走法稱為一個 <strong>tour</strong>。8×8 棋盤上合法的 tour 數量上限已知約為 $10^{{35}}$，而走到死路的走法更多。</p>
+    return f'''<p>另一個經典問題叫<strong>騎士巡遊</strong>（knight's tour），可以用來說明第二種常見的圖演算法。這個謎題在西洋棋盤上只用一個棋子：騎士。目標是找出一串走法，讓騎士<strong>每一格恰好走過一次</strong>，這樣的一串走法稱為一個 <strong>tour</strong>。8×8 棋盤上有方向的 tour 大約有 $1.96 \\times 10^{{16}}$ 種；不過暴力搜尋在找到一個合法的 tour 之前，可能要試過極大量走不下去的部分路徑。</p>
+{fold('這些數字怎麼來的', KT_COUNT)}
 <p>研究者提出過很多解騎士巡遊的演算法，其中圖搜尋最容易理解、也最容易寫。同樣分兩步：</p>
 {ul(['把騎士在棋盤上的合法走法表示成一張圖。',
      '用圖演算法找一條長度為 $rows \\times columns - 1$ 的路徑，圖中每個頂點恰好經過一次。'])}
@@ -258,13 +397,15 @@ def knight():
 <p>上圖是 8×8 棋盤上所有可能走法構成的完整圖，圖中正好有 336 條邊。注意棋盤邊緣的頂點，連線（合法走法）比中間的頂點少。8×8 的相鄰矩陣有 4,096 格；這個表示法存了 336 筆<strong>有向</strong>的相鄰資料（每一種無向的合法走法兩個方向各存一次），等於 168 條無向邊，所以矩陣只會用到 8.2% 的格子。</p>
 <h3>用 DFS 實作騎士巡遊</h3>
 <p>解騎士巡遊用的搜尋演算法叫做<strong>深度優先搜尋</strong>（depth-first search, DFS）。廣度優先搜尋一次建立一層<strong>搜尋樹</strong>（search tree）；深度優先搜尋則是沿著樹的一個分支盡量往深處探索。</p>
-<p>我們會看兩種 DFS 的實作。第一種專門解騎士巡遊，<strong>明確禁止同一個頂點被走兩次</strong>。第二種比較一般，建樹時允許頂點被多次檢查，後面幾節的演算法都以第二種為基礎。</p>
+<p>我們會看兩種 DFS 的實作。第一種用<strong>帶回溯的 DFS</strong>（DFS with backtracking）解騎士巡遊：<strong>同一條路徑上不准重複走同一個頂點，但改走其他路徑時，這個頂點可以再被走到</strong>。相對地，一般的 DFS 在整次搜尋中，每個頂點最多只造訪一次。</p>
+{fold('兩種 DFS 對照', KT_VS_DFS)}
 <p>深度優先的探索方式適合這個問題：找一條經過 64 個頂點（每格一個）、63 條邊的路徑。DFS 走到死路（圖中沒有任何可走的下一步）時，會沿著樹往回退到最近一個還有合法走法的頂點。</p>
 <p><code>knightTour()</code> 有四個主要參數：<code>n</code> 是目前的深度；<code>path</code> 是 <code>vector&lt;string&gt;</code>，存已經走過的頂點 key；<code>uKey</code> 是正在探索的頂點；<code>limit</code> 是路徑要達到的深度。最後一個參數是圖本身。</p>
 {listing('講義程式：knightTour（暴力 DFS）', '講義 08 · knightTour', KNIGHTTOUR)}
 <p>這個函式是遞迴的。路徑達到要求的深度時回傳 <code>true</code>；否則找一個還沒走過的鄰居，往下一層遞迴，並回傳這個選擇最後能不能完成整個 tour。</p>
 <p>DFS 同樣用顏色記錄哪些頂點走過：沒走過的是白色，走過的是灰色。如果某個頂點的所有鄰居都試過了，路徑卻還沒達到 64 個頂點，就是走到死路，必須<strong>回溯</strong>（backtrack）。遞迴呼叫回傳 <code>false</code> 時就會回溯：把 path 最後一個 key 移除，並把那個頂點塗回白色。遞迴的呼叫堆疊記住了哪些選擇還要重新考慮。</p>
 <p>遞迴呼叫回傳 <code>false</code> 時，迴圈繼續試下一個白色鄰居；如果沒有任何鄰居能完成 tour，目前這次呼叫就把自己的頂點移出 path、塗回白色，然後回傳 <code>false</code>。</p>
+{fold('回溯的三個動作：選擇、探索、撤銷', KT_UNDO)}
 <h3>小例子：在六個頂點上追蹤 knightTour</h3>
 <p>為了方便追蹤，假設走訪 <code>neighbors</code> map 的順序就是 key 的順序。呼叫 <code>knightTour(1, path, "A", 6, g)</code>，觀察遞迴的選擇與回溯。A 的鄰居是 B 和 D，依 map 的順序先試 B；B 先試 C，走到死路。</p>
 {figure('ktdfsc')}
@@ -286,12 +427,14 @@ def knight():
 <p>每個節點最多有八個子節點，節點總數很大。因為每個節點的分支數不同，可以用<strong>平均分支因子</strong>估計：節點數是 $\\frac{{k^{{N+1}}-1}}{{k-1}}$，$k$ 是這個棋盤的平均分支因子，這個式子隨 $N$ 指數成長。</p>
 <p>{big}</p>
 <p>問題有很多解，所以不必探索每一個節點；但實際要探索的比例只是一個常數倍，搜尋量仍然是指數成長。</p>
+{fold('「只探索一部分」為什麼還是指數', KT_FRACTION)}
 <h3>Warnsdorff 啟發式</h3>
 <p><code>orderByAvail()</code> 依每個候選鄰居「還剩幾個白色鄰居」排序，先試剩下走法最少的那一格。這就是 Warnsdorff 規則，它讓 8×8 的情況變得實際可行，但最壞情況仍然是指數時間。</p>
 {listing('講義程式：orderByAvail', '講義 08 · orderByAvail', ORDERBYAVAIL)}
 <p>也許你會覺得這樣反而不利：為什麼不選剩下走法最多的那一格？選走法最多的頂點，騎士會傾向在一開始就走進棋盤中間；之後很容易被困在棋盤的一側，到不了另一側還沒走過的格子。先走剩下走法最少的格子，騎士會先繞著邊緣走，先把難到的角落處理掉，中間的格子留到必要時再拿來<strong>跳到棋盤的另一邊</strong>。利用這類知識來加速演算法，稱為<strong>啟發式</strong>（heuristic），這一個啟發式叫做 <strong>Warnsdorff 演算法</strong>。</p>
-<p>講義把 <code>knightTour</code> 的迴圈改成依 <code>orderByAvail</code> 的順序走訪鄰居；標頭裡這個版本另外取名為 <code>knightTourWarnsdorff</code>，兩個版本可以並存：</p>
-{listing('課程標頭的 knightTourWarnsdorff', 'pythonds3/cppds/graph_algos.hpp · knightTourWarnsdorff', HEADER_KTW, kind='header')}
+{fold('Warnsdorff 的直覺：先處理最難處理的', KT_WARN)}
+<p>把 <code>knightTour</code> 的迴圈改成依 <code>orderByAvail</code> 的順序走訪鄰居，就是 <code>knightTourWarnsdorff</code>；它和原本的 <code>knightTour</code> 是兩個不同名字的函式，可以並存：</p>
+{listing('講義程式：knightTourWarnsdorff', '講義 08 · knightTourWarnsdorff', KNIGHTTOUR_W_LECTURE)}
 {lecture_program('講義完整程式：Warnsdorff 走 8×8 棋盤', '講義 08 · orderByAvail + knightTourWarnsdorff', KT8_MAIN, OUT['kt8'],
                  note='同樣從 0 號格出發，64 格全部走過，格子裡的數字是第幾步走到。四個角落分別在第 0、15、21、46 步走到，沒有一個留到最後；最後的 61、62、63 步都落在棋盤中間。走法少的邊角先處理，中間的格子留到後面，這就是 Warnsdorff 規則的效果。')}
 <h3>互動：有沒有 Warnsdorff 差多少</h3>
@@ -315,7 +458,25 @@ def dfs_intro():
 <p>按「開始」跑完整的 <code>dfs()</code>，觀察呼叫堆疊與兩個時間怎麼變化。</p>'''
 
 
+SEARCH_TREES = ('<p>BFS 和 DFS 都會建出一棵<strong>搜尋樹</strong>：頂點 $v$ 第一次經由 $u$ 被發現時，把 $u$ 記成 $v$ 的 <code>previous</code>，$(u, v)$ 就是一條樹邊。兩者差在長樹的順序：</p>'
+    + table(['', 'BFS 樹', 'DFS 樹'], [
+        ['長法', '一層一層往外', '沿一條分支往深處走到底'],
+        ['用到的結構', '佇列', '堆疊（遞迴的呼叫堆疊）'],
+        ['根到每個頂點的樹上路徑', '<span class="best">無權重圖上的最短路徑</span>', '不一定最短'],
+        ['包含原圖所有的邊嗎', '不一定（原圖有循環時就有不在樹上的邊）', '不一定（同左）'],
+        ['會不會因鄰居順序不同而不同', '會', '會'],
+    ])
+    + '<p>每個頂點只被發現一次，所以起點是根、其他頂點各有一個父節點，樹邊不會形成循環。從起點走得到所有頂點時（例如連通的無向圖），BFS 樹與 DFS 樹都包含所有頂點，是<strong>生成樹</strong>（spanning tree），有 $|V|-1$ 條邊。走不到的頂點不會出現在這一次搜尋的樹裡；像 <code>dfs()</code> 那樣每遇到一個還是白色的頂點就另開一棵樹，這些樹合稱<strong>搜尋森林</strong>（search forest），深度優先森林就是一例，森林也可以只有一棵樹。</p>'
+    + '<p>騎士巡遊的回溯搜尋也常畫成一棵樹，但那棵樹的節點是「目前走到的部分路徑」，不是原圖的頂點，所以同一格可以出現在不同分支上。</p>')
+
+
 def dfs_trace():
+    q2 = quiz('qKtDfs', 'QUIZ · 兩種 DFS 的差別', '騎士巡遊用的 <code>knightTour</code> 和一般的 <code>dfsVisit</code>，最關鍵的差別是什麼？', [
+        (True, 'knightTour 走不通時把頂點塗回白色，讓其他路徑還能經過它；dfsVisit 探索完就塗成黑色，不會再走。', '騎士巡遊的「走過」只限於目前這條路徑，一般 DFS 的「走過」是整次搜尋。'),
+        (False, '只有 knightTour 會遞迴；dfsVisit 用迴圈加佇列。', '兩者都是遞迴，用呼叫堆疊；用佇列的是 BFS。'),
+        (False, '只有 knightTour 會分岔到不同的鄰居。', '兩者都會依序試好幾個鄰居，都會分岔，也都會遞迴返回。'),
+        (False, 'dfsVisit 可能把同一個頂點造訪很多次，所以比較慢。', '剛好相反：dfsVisit 每個頂點只造訪一次、每筆相鄰資料只掃一次，是 O(|V|+|E|) 次；knightTour 才可能指數時間。'),
+    ])
     q = quiz('qBfsDfs', 'QUIZ · BFS 與 DFS 的結構差異', '追蹤「下一個要探索的頂點」時，BFS 和 DFS 在結構上的主要差別是什麼？', [
         (False, 'BFS 用堆疊，DFS 用佇列。', '剛好相反。'),
         (True, 'BFS 用佇列一層一層探索，DFS 用堆疊（通常透過遞迴）盡量往深處走。', 'BFS 用先進先出的佇列維持逐層的順序；DFS 用後進先出的堆疊，遞迴的呼叫堆疊就是現成的堆疊。'),
@@ -334,7 +495,9 @@ def dfs_trace():
                  note='每個頂點最後都是黑色。C 的 [3, 4] 包在 B 的 [2, 11] 裡，因為 C 是 B 的子孫；E→B 這條邊指向還是灰色的祖先 B，表示圖裡有循環。', did='dx-dfs')}
 <h3>DFS 的分析</h3>
 <p>不算遞迴裡掃描邊的時間，<code>dfs()</code> 的外層迴圈花 $O(|V|)$：重設時每個頂點走一次，建森林的迴圈也把每個頂點當成可能的根考慮一次。在 <code>dfsVisit()</code> 裡，每一筆有向的相鄰資料只會從它的起點被檢查一次，掃描鄰居的總時間是 $O(|E|)$。所以 DFS 的時間是 $O(|V|+|E|)$。</p>
-{q}'''
+{fold('BFS 樹、DFS 樹與搜尋森林', SEARCH_TREES)}
+{q}
+{q2}'''
 
 
 # ---------------------------------------------------------------- P06 topological sort (optional)
@@ -386,7 +549,7 @@ def dij_intro():
     <span class="info-label">前提：權重不可為負</span>
     Dijkstra 的正確性要求每條邊的權重都<strong>不是負數</strong>；權重為 0 的邊沒有問題。負權重的邊可能在某個頂點已經被當成確定之後，才顯示出一條更短的路，貪婪的證明就不再成立。這不代表程式一定會跑不停，而是結果不再有保證。課程的實作會拒絕負權重。
 </div>
-{fold('有負權重時改用什麼', '<p>邊權重可以是負數、但圖中沒有負循環時，可以改用 Bellman-Ford 演算法：它對所有邊重複做 |V| − 1 輪鬆弛，時間是 O(|V||E|)。如果第 |V| 輪還能讓某個距離變小，就表示圖中有負循環，最短路徑沒有定義。</p>')}'''
+{fold('有負權重時改用什麼', '<p>邊權重可以是負數、但圖中沒有負循環時，可以改用 Bellman-Ford 演算法：它對所有邊重複做 |V| − 1 輪鬆弛，時間是 O(|V||E|)。如果第 |V| 輪還能讓某個距離變小，就表示有從起點走得到的負循環；從那個循環走得到的頂點，沒有有限的最短距離。</p>')}'''
 
 
 def dij_run():
@@ -399,7 +562,7 @@ def dij_run():
     ex1 = quiz('ex1', 'EXERCISE 1 · 負權重的前提', '下圖有負權重的邊。把它傳給課程的 <code>dijkstra(g, "A")</code> 會發生什麼事？', [
         (False, '回傳 A → B → D', '課程的 dijkstra 不會在負權重的圖上執行優先佇列的走訪，也就不會產生任何路徑。'),
         (False, '回傳 A → C → D', 'A → C → D 的總權重 7 + (−5) = 2 確實比 A → B → D 的 4 小，但函式在開始走訪之前就拒絕了這張圖。'),
-        (False, '自動刪掉負權重的邊再繼續', '程式不會修改輸入的圖，只檢查前提是否成立。'),
+        (False, '自動刪掉負權重的邊再繼續', '程式不會刪掉任何邊；檢查到負權重就丟出例外（在那之前，部分頂點的 distance 與 previous 可能已經被重設）。'),
         (True, '在開始優先佇列的走訪之前，丟出 invalid_argument', '多推入幾筆 pair 的 lazy 寫法，不會讓 Dijkstra 能處理負權重；實作在重設距離時就檢查每條邊，看到負權重立刻丟出例外。'),
     ], extra=figure('Dij') + '\n')
     return f'''<h3>講義的 dijkstra</h3>
@@ -515,7 +678,7 @@ def reference_extra():
     dij_prim = table(['面向', 'Dijkstra', 'Prim'], [
         ['解決的問題', '單一起點的最短路徑', '最小生成樹'],
         ['更新規則', '<code>d(u) + w(u,v)</code>，累加整條路徑', '<code>w(u,v)</code>，只看一條邊'],
-        ['結果的意義', '每個頂點到起點的最短距離', '連通所有頂點、總權重最小的邊集合'],
+        ['結果的意義', '從起點到每個可達頂點的最短距離', '連通所有頂點、總權重最小的邊集合'],
         ['權重限制', '<span class="worst">不可為負</span>', '可以為負'],
         ['有向／無向', '都可以', '無向圖'],
     ])
@@ -533,6 +696,14 @@ def recap():
          '<p>不會。每一筆都帶著推入時的距離；取出時如果這個距離比頂點目前存的距離大，代表後來已經找到更短的路，這筆就是過期的，直接略過。只有和目前距離相同的那一筆會真正展開鄰居。</p>'),
         ('Prim 和 Dijkstra 的程式幾乎一樣，結果差在哪裡？',
          '<p>差在 newDistance 的算法。Dijkstra 用 d(u) + w(u, v)，每個頂點存的是到起點的總距離；Prim 只用 w(u, v)，每個頂點存的是把它接上樹的那條邊的權重。同一張圖，最短路徑樹和最小生成樹不一定相同。</p>'),
+        ('程式裡的無向圖是怎麼存的？',
+         '<p>課程的 <code>addEdge</code> 只加一個方向。無向邊就呼叫兩次，兩個方向各存一筆，例如 <code>buildGraph</code> 對同一個 bucket 裡的兩個單字，會分別加 word1→word2 與 word2→word1。所以沒有自環的無向圖，<code>neighbors</code> 總筆數是 2|E|。</p>'),
+        ('BFS 在有向圖上也能找最短路徑嗎？',
+         '<p>可以。BFS 找到的一定是經過邊數最少的路徑，有向圖也一樣，只是只能順著箭頭擴散；圖沒有權重（或每條邊權重都是相同的正數）時，邊數最少就是最短路徑。</p>'),
+        ('騎士巡遊的 DFS 和一般的 DFS 都會回溯，差在哪裡？',
+         '<p>差在退回時有沒有撤銷狀態。<code>knightTour</code> 走不通時把頂點移出 path、塗回白色，別的路徑還能再經過它；<code>dfsVisit</code> 探索完就把頂點塗黑，整次搜尋不會再走它。前者搜尋的是「路徑」，最壞是指數時間；後者搜尋的是「頂點」，是 O(|V|+|E|)。</p>'),
+        ('課程用的 std::map 會讓 BFS 和 DFS 變慢嗎？',
+         '<p>會多一個對數。用 key 在有序 map 裡找頂點要 O(log|V|)，所以照課程的程式算，BFS 與 DFS 是 O((|V|+|E|) log|V|)。課本說的 O(|V|+|E|) 假設能在常數時間找到頂點，例如頂點用陣列編號，或用 unordered_map（平均情況）。</p>'),
     ]
     faq = ''.join(details(f'{q}（補充）', a, cls='gr-detail gr-faq') for q, a in qa)
     return f'''<ul class="gr-ul gr-recap">

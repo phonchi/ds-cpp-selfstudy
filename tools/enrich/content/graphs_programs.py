@@ -5,27 +5,19 @@ VERTEX_LECTURE = r'''class Vertex {
     public:
         string key;
         map<string, int> neighbors;   // neighbor key -> edge weight
+        string color = "white";       // traversal state used by BFS/DFS
+        // INT_MAX means that this vertex has not been reached from the source.
+        int distance = INT_MAX;
+        string previous = "";
 
         Vertex() {}
-        Vertex(string k) {
-            key = k;
-        }
-
-        int getNeighbor(string other) {
-            if (neighbors.count(other)) {
-                return neighbors[other];
-            }
-            return -1;   // no such edge
-        }
-        void setNeighbor(string other, int weight = 0) {
-            neighbors[other] = weight;
-        }
+        Vertex(string k) { key = k; }
 };'''
 
 GRAPH_LECTURE = r'''class Graph {
     public:
         map<string, Vertex> vertices;
-
+        // Preserve an existing vertex and all of its edges/traversal state.
         void setVertex(string key) {
             if (vertices.count(key) == 0) vertices.emplace(key, Vertex(key));
         }
@@ -33,9 +25,6 @@ GRAPH_LECTURE = r'''class Graph {
             if (vertices.count(fromVert) == 0) setVertex(fromVert);
             if (vertices.count(toVert) == 0) setVertex(toVert);
             vertices[fromVert].neighbors[toVert] = weight;
-        }
-        bool contains(string key) {
-            return vertices.count(key) > 0;
         }
 };'''
 
@@ -65,8 +54,11 @@ BUILDGRAPH = r'''Graph buildGraph(vector<string> words) {
 }'''
 
 BFS_LECTURE = r'''void bfs(Graph& g, string startKey) {
+    for (auto& p : g.vertices) {   // reset every vertex
+        p.second.color = "white"; p.second.distance = INT_MAX; p.second.previous = "";
+    }
     g.vertices[startKey].distance = 0;
-    g.vertices[startKey].previous = "";
+    g.vertices[startKey].color = "gray";
     queue<string> vertQueue;
     vertQueue.push(startKey);
     while (!vertQueue.empty()) {
@@ -168,7 +160,7 @@ ORDERBYAVAIL = r'''vector<string> orderByAvail(Graph& g, string uKey) {
     return result;
 }'''
 
-KNIGHTTOUR_W_LECTURE = r'''bool knightTour(int n, vector<string>& path, string uKey, int limit, Graph& g) {
+KNIGHTTOUR_W_LECTURE = r'''bool knightTourWarnsdorff(int n, vector<string>& path, string uKey, int limit, Graph& g) {
     g.vertices[uKey].color = "gray";
     path.push_back(uKey);
     if (n < limit) {
@@ -176,7 +168,7 @@ KNIGHTTOUR_W_LECTURE = r'''bool knightTour(int n, vector<string>& path, string u
         for (string nbKey : orderByAvail(g, uKey)) {   // Warnsdorff order
             if (done) break;
             if (g.vertices[nbKey].color == "white") {
-                done = knightTour(n + 1, path, nbKey, limit, g);
+                done = knightTourWarnsdorff(n + 1, path, nbKey, limit, g);
             }
         }
         if (!done) {
@@ -297,6 +289,38 @@ int main() {
     return 0;
 }'''
 
+SETVERTEX_KEEP = r'''#include <iostream>
+#include "pythonds3/cppds/graph.hpp"
+using namespace std;
+
+int main() {
+    Graph g;
+    g.addEdge("A", "B", 5);     // creates A and B, then the edge A->B
+    g.setVertex("A");           // A already exists: emplace keeps it
+    cout << "A has " << g.vertices["A"].neighbors.size() << " neighbor(s)" << endl;
+
+    g.vertices["A"] = Vertex("A");   // operator[] assignment replaces A
+    cout << "A has " << g.vertices["A"].neighbors.size() << " neighbor(s)" << endl;
+    return 0;
+}'''
+
+BUILDGRAPH_ISOLATED = r'''#include <iostream>
+#include "pythonds3/cppds/graph_algos.hpp"   // buildGraph
+using namespace std;
+
+int main() {
+    vector<string> words = {"cat", "bat", "hat", "dog"};
+    Graph g = buildGraph(words);
+    cout << words.size() << " words, " << g.vertices.size() << " vertices" << endl;
+    cout << "dog in graph? " << g.vertices.count("dog") << endl;
+    for (auto& p : g.vertices) {
+        cout << p.first << ":";
+        for (auto& n : p.second.neighbors) cout << " " << n.first;
+        cout << endl;
+    }
+    return 0;
+}'''
+
 ADDEDGE_MAIN = r'''#include <iostream>
 #include "pythonds3/cppds/graph.hpp"
 using namespace std;
@@ -322,7 +346,6 @@ int main() {
     Graph g = buildGraph({"fool", "cool", "pool", "poll", "pole",
                          "pall", "fall", "fail", "foil", "foul",
                          "pope", "pale", "sale", "sage", "page"});
-    g.vertices["fool"].color = "gray";
     bfs(g, "fool");
     traverse(g, "sage");
     return 0;
@@ -613,6 +636,8 @@ int main() {
 
 OUT = {
     'setvertex': 'Vertex(0) Vertex(1) Vertex(2) Vertex(3) Vertex(4) Vertex(5) ',
+    'setvertex_keep': 'A has 1 neighbor(s)\nA has 0 neighbor(s)',
+    'wl_isolated': '4 words, 3 vertices\ndog in graph? 0\nbat: cat hat\ncat: bat hat\nhat: bat cat',
     'addedge': '(0,1,5) (0,5,2) (1,2,4) (2,3,9) (3,4,7) (3,5,3) (4,0,1) (5,2,1) (5,4,8) ',
     'wl_traverse': 'sage->page->pale->pall->poll->pool->fool',
     'wl_dist': 'cool(1) fail(2) fall(3) foil(1) fool(0) foul(1) page(5) pale(4) pall(3) pole(3) poll(2) pool(1) pope(4) sage(6) sale(5) ',

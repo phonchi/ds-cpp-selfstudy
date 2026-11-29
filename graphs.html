@@ -1211,16 +1211,18 @@ hat: bat cat</pre></div>
 <!-- /gen:graphs-bfs-trace -->
 
   <div class="info-box purple" id="secretsofmaps">
-    <span class="info-label">範例：在真實地圖上跑 BFS</span>
-    <a href="https://www.secretsofmaps.com/" target="_blank" rel="noopener"><strong>Google Maps Explained（secretsofmaps.com）</strong></a>
-    把本節的 BFS 搬到<strong>真實道路網</strong>上：地圖上左鍵點起點、右鍵點終點（或按 <code>Select 2 Random Points</code>），再按播放，就能看到 BFS 像<strong>水面漣漪一樣一圈一圈往外擴散</strong>，直到碰到終點。
-    網站的頂點是 OpenStreetMap 的路口、邊是路段，資料透過 Overpass API 即時抓取，和本頁的 <code>Graph</code>／<code>Vertex</code> 是同一套抽象。<br>
-    <strong>建議玩法：</strong>先跑 BFS，觀察它如何逐層搜尋，而不優先朝終點前進；接著依序解鎖 DFS（一頭鑽進去、找到的不一定最短）、Greedy（只看離終點多遠，遇到河就繞遠路）、A*（同時考慮已走成本與到終點的估計成本）、Bidirectional BFS／A*（從起點與終點兩側搜尋，實際縮減幅度依路網與位置而異）、最後的 A* + 查表（觀察預先整理路網資訊如何減少查詢工作）。
-    <strong>看完再回頭對照 PART 08 的 Dijkstra：它依「已走成本」決定搜尋順序；A* 是在這個優先順序上，再加上到終點的估計。</strong> 路段距離不同時，BFS 找到的最少邊數不一定是最短路程；這裡先比較搜尋方式。<br>
-    <span style="font-size:.85rem;color:var(--muted);">小提醒：介面為英文；地圖資料第一次載入可能要一、兩分鐘，Overpass 偶爾會限流，請稍等再試；廣告阻擋器可能讓地圖載不出來。演算法預設隨導覽角色 Geo 的對話逐一解鎖，想直接玩可按 <code>Unlock All Algorithms</code>。
-    作者 Adam Kulikowski，改作自 honzaap/Pathfinding，MIT 授權；
-    <a href="https://github.com/Adas4044/How-Google-Maps-Works-1" target="_blank" rel="noopener">原始碼</a>。</span>
+    <span class="info-label">範例：在真實地圖上跑 BFS 與其他搜尋</span>
+    <a href="https://phonchi.github.io/Pathfinding/" target="_blank" rel="noopener"><strong>Map Pathfinding Visualizer（台灣可用版）</strong></a>
+    把本節的 BFS 搬到<strong>真實道路網</strong>上：打開就在高雄，地圖上左鍵點起點，等資料載入後在圓圈內按右鍵點終點，再按播放，就能看到 BFS 像<strong>水面漣漪一樣一圈一圈往外擴散</strong>，直到碰到終點。左上角齒輪的 Algorithm 選單可以換成 DFS、Dijkstra、A*、Greedy 與雙向 BFS。
+    網站的頂點是開放街圖（OpenStreetMap，OSM）的節點、邊是同一條道路上相鄰兩個節點之間的路段，資料透過 Overpass API 即時抓取，和本頁的 <code>Graph</code>／<code>Vertex</code> 是同一套抽象。<br>
+    <strong>建議玩法：</strong>先跑 BFS，觀察它如何逐層搜尋，而不優先朝終點前進；再用同一組起終點跑 Dijkstra，兩條路線常常不同。接著試 DFS（一頭鑽進去，路線繞很遠）、Greedy（只看離終點多遠，起終點隔著愛河或港區時會先衝到河邊再繞路）、A*（同時考慮已走成本與到終點的估計成本），最後是雙向 BFS（從起點與終點兩側同時擴散）。
+    <strong>看完再回頭對照 PART 08 的 Dijkstra：它依「已走成本」決定搜尋順序；A* 是在這個優先順序上，再加上到終點的估計。</strong> 路段長度不同時，BFS 找到的最少邊數不一定是最短路程。<br>
+    <span style="font-size:.85rem;color:var(--muted);">小提醒：介面為英文；半徑建議 2–5 km，太大會載入很久。資料伺服器是公共服務，同一個網路同時查詢太多會被限流，出現 <code>Could not load road data</code> 時稍等再試。點在校園或車站內部、與外面道路不相連的小段時，搜尋會立刻結束，換到一般道路上即可。
+    改作自 honzaap/Pathfinding（MIT 授權），<a href="https://github.com/phonchi/Pathfinding" target="_blank" rel="noopener">原始碼</a>；道路資料 © OpenStreetMap contributors。
+    另一個改作版 <a href="https://www.secretsofmaps.com/" target="_blank" rel="noopener">secretsofmaps.com</a> 有導覽角色與 A* + 查表，但只連 overpass-api.de，部分台灣網路連不上。</span>
   </div>
+<details class="gr-detail"><summary>真實地圖上的圖是怎麼建的（補充）</summary><div class="gr-detail-body"><p>OSM 的資料只有三種元素，都可以加上 <code>key=value</code> 標籤，例如 <code>highway=residential</code>：</p><div class="table-scroll" tabindex="0" aria-label="表格，可左右捲動"><table class="cmp-table"><thead><tr><th>元素</th><th>內容</th><th>例子</th></tr></thead><tbody><tr><td>節點（node）</td><td>一個點：編號與經緯度</td><td>便利商店、公車站，或道路轉彎處描形狀的點</td></tr><tr><td>路徑（way）</td><td>依順序排列的一串節點編號</td><td>一段道路；頭尾相接時是一塊區域，例如建築物外框</td></tr><tr><td>關係（relation）</td><td>把多個節點、路徑組合起來，並標上角色</td><td>公車路線、禁止左轉的路口規則</td></tr></tbody></table></div><p>網站把道路資料建成圖的方式很直接：</p><ul class="gr-ul"><li>每個 OSM 節點變成一個頂點。</li><li>一條路徑 <code>[a, b, c]</code> 產生 a–b、b–c 兩條邊，也就是只連同一條路上相鄰的兩個節點。</li><li>兩條路在路口交會時共用同一個節點，搜尋才能從一條路轉到另一條。高架橋從平面道路上方經過，兩者沒有共用節點，就不相連。</li></ul><p>和課程的 <code>Graph</code> 相比，這張圖是<strong>無向</strong>的（單行道也能雙向走），邊的權重是兩端經緯度的<strong>直線距離</strong>；抓資料時排除人行步道、小徑與階梯，所以只靠步道連接的路段會變成和外面不相連的小片段。</p><p>以高雄市中心半徑 4 km 的範圍為例，共有 34,556 個頂點、9,068 條道路。其中 58% 的頂點只有 2 個鄰居，大多是彎道上描形狀的點；有 3 個以上鄰居的路口只占 36%。所以在這張圖上，BFS 的「邊數最少」不等於「經過的路口最少」，彎路會被切成很多段。</p></div></details>
+<details class="gr-detail"><summary>六種搜尋怎麼挑下一個頂點（補充）</summary><div class="gr-detail-body"><p>除了 BFS 與 DFS，其他四種都是從候選頂點裡挑「某個值最小」的一個，差別只在比較什麼值。設 $g$ 為從起點已經走過的距離，$h$ 為到終點的直線距離：</p><div class="table-scroll" tabindex="0" aria-label="表格，可左右捲動"><table class="cmp-table"><thead><tr><th>演算法</th><th>下一個頂點</th><th>找到的路線</th><th>平均展開頂點數</th><th>路線長度 ÷ 最短</th></tr></thead><tbody><tr><td>BFS</td><td>FIFO 佇列的最前面</td><td>邊數最少</td><td>16,199</td><td>1.17</td></tr><tr><td>DFS</td><td>LIFO 堆疊的最上面</td><td><span class="worst">不保證最短</span></td><td>16,023</td><td>26.1</td></tr><tr><td>Dijkstra</td><td>$g$ 最小</td><td><span class="best">最短</span></td><td>17,055</td><td>1.00</td></tr><tr><td>A*（A-star）</td><td>$g + h$ 最小</td><td><span class="best">最短</span></td><td>3,526</td><td>1.00</td></tr><tr><td>貪婪最佳優先（greedy best-first）</td><td>$h$ 最小</td><td><span class="worst">不保證最短</span></td><td>207</td><td>1.17</td></tr><tr><td>雙向 BFS</td><td>兩個佇列輪流擴張一整層</td><td>邊數最少</td><td>10,266</td><td>1.17</td></tr></tbody></table></div><p>後兩欄是在上述高雄路網隨機取 30 組起終點的平均，換個地點數字會不同。幾個觀察：</p><ul class="gr-ul"><li>A* 和 Dijkstra 都找到最短路線，但 A* 因為把「離終點還多遠」算進去，展開的頂點少很多。直線距離不會高估真正要走的路程，這是 A* 保證最短的條件。</li><li>貪婪最佳優先（選單裡的 Greedy）只看 $h$，幾乎直直衝向終點，展開最少，但被河或港區擋住時就會繞路。</li><li>BFS 不看邊的長度，邊數最少的路線平均比最短路線長 17%；雙向 BFS 找到同樣邊數的路線，展開的頂點少了約 37%。</li></ul></div></details>
 
 </section>
 
@@ -2467,7 +2469,7 @@ z: 3 (y)</pre></div><p class="dx-note">格式是「頂點: 距離 (previous)」�
     <strong>2.</strong> 動手追幾遍 BFS 與 DFS 的虛擬碼：它們<strong>程式碼幾乎一樣</strong>，差別只在 queue/stack。<br>
     <strong>3.</strong> Dijkstra 與 Prim 同樣是 PQ-based 演算法，只差在<strong>更新規則</strong>，放在一起記比較省力。<br>
     <strong>4.</strong> Knight's Tour 示範了啟發式排序的效果：同樣的 DFS 骨架，加上 Warnsdorff 規則，8x8 棋盤就從「跑不完」變成很快就能解出。<br>
-    <strong>5.</strong> 讀完本頁去 <a href="#secretsofmaps">Google Maps Explained</a> 把 BFS、DFS、A* 在真實地圖上各跑一次：觀察加入到終點的估計後，搜尋順序如何改變，再回頭對照本章的距離與優先佇列模型。
+    <strong>5.</strong> 讀完本頁去 <a href="#secretsofmaps">Map Pathfinding Visualizer</a> 把 BFS、DFS、Dijkstra、A* 在真實地圖上各跑一次：觀察加入到終點的估計後，搜尋順序如何改變，再回頭對照本章的距離與優先佇列模型。
   </div>
 </section>
 

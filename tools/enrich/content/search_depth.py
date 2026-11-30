@@ -151,7 +151,7 @@ def bin_search():
          out_label='預期輸出（每次比較先印出中點離左端的距離）',
          note="找 44：範圍是索引 0 到 9，中點 4 離左端 4 格，第一次就找到。找 50：先比索引 4 的 44，50 比較大，範圍縮成 5 到 9，中點 7 離左端 2 格；65 比 50 大，範圍縮成 5 到 6，中點 5 離左端 0 格；54 也比 50 大，範圍變空，回傳 false。")}
 {more.bin_stop()}
-<p>二元搜尋是<strong>分而治之</strong>（divide and conquer）策略的例子：把問題切成較小的部分，用某種方式解決較小的部分，再組合出整個問題的答案。</p>
+<p>二元搜尋是<strong>分治法</strong>（divide and conquer）策略的例子：把問題切成較小的部分，用某種方式解決較小的部分，再組合出整個問題的答案。</p>
 <h3>遞迴版：只傳索引範圍</h3>
 <p>改寫成遞迴時，每次遞迴呼叫處理的是<strong>同一個 vector 上較小的索引範圍</strong>。傳入 <code>first</code> 與 <code>last</code> 就能改變搜尋區間，不必複製出子 vector。<code>binarySearchRec</code> 只是包裝，從整個範圍開始呼叫 <code>binarySearchRecRange</code>。</p>
 {program("講義完整程式：binarySearchRec（含標頭裡的函式）", "講義 07 · 呼叫 binarySearchRec", 'bin_rec',

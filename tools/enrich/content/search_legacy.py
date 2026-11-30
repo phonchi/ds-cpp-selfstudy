@@ -616,7 +616,7 @@ LEGACY['merge'] = r'''  <p><strong>Merge sort</strong> 是一個遞迴演算法�
 {{slot:merge-end}}
 '''
 
-LEGACY['quick'] = r'''  <p><strong>Quicksort</strong> 也是分而治之，但策略不同：先選一個元素當 <em>pivot</em>（樞紐值），用一個 <strong>partition</strong> 過程把陣列重新排成「<span class="pill pill-blue">不大於 pivot</span> ｜ <span class="pill pill-purple">pivot</span> ｜ <span class="pill pill-orange">不小於 pivot</span>」三段，pivot 就<strong>確定到了它的最終位置</strong>。接著對左、右兩段各自遞迴呼叫 quicksort。和 merge sort 不一樣，<strong>不需要額外陣列</strong>，partition 就地完成。</p>
+LEGACY['quick'] = r'''  <p><strong>Quicksort</strong> 也是分治法，但策略不同：先選一個元素當 <em>pivot</em>（樞紐值），用一個 <strong>partition</strong> 過程把陣列重新排成「<span class="pill pill-blue">不大於 pivot</span> ｜ <span class="pill pill-purple">pivot</span> ｜ <span class="pill pill-orange">不小於 pivot</span>」三段，pivot 就<strong>確定到了它的最終位置</strong>。接著對左、右兩段各自遞迴呼叫 quicksort。和 merge sort 不一樣，<strong>不需要額外陣列</strong>，partition 就地完成。</p>
 
   <div class="info-box">
     <span class="info-label">partition 的雙指標技術</span>

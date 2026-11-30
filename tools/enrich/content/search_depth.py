@@ -151,7 +151,7 @@ def bin_search():
          out_label='預期輸出（每次比較先印出中點離左端的距離）',
          note="找 44：範圍是索引 0 到 9，中點 4 離左端 4 格，第一次就找到。找 50：先比索引 4 的 44，50 比較大，範圍縮成 5 到 9，中點 7 離左端 2 格；65 比 50 大，範圍縮成 5 到 6，中點 5 離左端 0 格；54 也比 50 大，範圍變空，回傳 false。")}
 {more.bin_stop()}
-<p>二分搜尋是<strong>分而治之</strong>（divide and conquer）策略的例子：把問題切成較小的部分，用某種方式解決較小的部分，再組合出整個問題的答案。</p>
+<p>二元搜尋是<strong>分而治之</strong>（divide and conquer）策略的例子：把問題切成較小的部分，用某種方式解決較小的部分，再組合出整個問題的答案。</p>
 <h3>遞迴版：只傳索引範圍</h3>
 <p>改寫成遞迴時，每次遞迴呼叫處理的是<strong>同一個 vector 上較小的索引範圍</strong>。傳入 <code>first</code> 與 <code>last</code> 就能改變搜尋區間，不必複製出子 vector。<code>binarySearchRec</code> 只是包裝，從整個範圍開始呼叫 <code>binarySearchRecRange</code>。</p>
 {program("講義完整程式：binarySearchRec（含標頭裡的函式）", "講義 07 · 呼叫 binarySearchRec", 'bin_rec',
@@ -164,13 +164,13 @@ def bin_search():
     analysis = f'''<h3>分析：最多比幾次</h3>
 <p>從 $n$ 個元素開始，第一次比較後大約剩 $\\frac{{n}}{{2}}$ 個，第二次後剩 $\\frac{{n}}{{4}}$，接著 $\\frac{{n}}{{8}}$……</p>
 {table(['比較次數', '大約剩下的元素數'], [['1', '$\\frac{n}{2}$'], ['2', '$\\frac{n}{4}$'], ['3', '$\\frac{n}{8}$'], ['…', '…'], ['$i$', '$\\frac{n}{2^i}$']])}
-<p>一直切到只剩一個元素時，它要嘛是要找的值，要嘛不是。這時的比較次數 $i$ 滿足 $\\frac{{n}}{{2^i}} = 1$，解得 $i = \\log n$（精確的最多次數是 $\\lfloor \\log_2 n \\rfloor + 1$）。最多比較次數和元素個數成對數關係，所以二分搜尋是 $O(\\log n)$。</p>
+<p>一直切到只剩一個元素時，它要嘛是要找的值，要嘛不是。這時的比較次數 $i$ 滿足 $\\frac{{n}}{{2^i}} = 1$，解得 $i = \\log n$（精確的最多次數是 $\\lfloor \\log_2 n \\rfloor + 1$）。最多比較次數和元素個數成對數關係，所以二元搜尋是 $O(\\log n)$。</p>
 {more.bin_exact()}'''
     ex1 = exercise('練習 1 · 填空（目前無法編譯）', EX1_BLANK, 'ex1', '練習 1 · binarySearchRec2 解答',
                    extra='<p>base case 是範圍變空（<code>first &gt; last</code>）。中點用 <code>first + (last - first) / 2</code>，兩次遞迴呼叫都傳同一個 <code>a</code>，只改範圍的一端。解答的 <code>main</code> 多查一次 50，確認找不到時會回傳 false。</p>')
     end = f'''{quiz('binary')}
-<h3 id="ex-binary-rec2">練習 1：不複製子 vector 的遞迴二分搜尋</h3>
-<p>用遞迴實作二分搜尋，而且不複製子 vector：除了 vector 本身，還要把目前範圍的起點與終點索引一起傳下去。把下面的空格補好，讓程式能編譯，找得到 44、找不到 50。</p>
+<h3 id="ex-binary-rec2">練習 1：不複製子 vector 的遞迴二元搜尋</h3>
+<p>用遞迴實作二元搜尋，而且不複製子 vector：除了 vector 本身，還要把目前範圍的起點與終點索引一起傳下去。把下面的空格補好，讓程式能編譯，找得到 44、找不到 50。</p>
 {ex1}
 '''
     return fill('bin-search', {'bin-program': prog, 'bin-analysis': analysis, 'bin-end': end})
@@ -203,17 +203,17 @@ def hashing():
 <p>雜湊函數本身<strong>必須有效率</strong>，不能讓計算雜湊值變成儲存與搜尋中最花時間的部分；否則還不如直接用前面的搜尋方法。</p>
 '''
     probing = f'''<p>回到碰撞的問題。兩個元素雜湊到同一個 slot 時，需要有系統的方法把第二個元素放進表裡，這個過程稱為<strong>碰撞解決</strong>（collision resolution）。簡單的做法是從原本的雜湊位置開始，一格一格往後找，直到碰到第一個空的 slot；走到表尾就繞回開頭，才能涵蓋整張表。</p>
-<p>這種「找下一個空位」的方法稱為<strong>開放定址</strong>（open addressing）；一次看一格的版本稱為<strong>線性探查</strong>（linear probing）。把 54, 26, 93, 17, 77, 31, 44, 55, 20 依序放進表裡：前六個直接落在自己的雜湊位置，接著 44 想進 slot 0 卻撞到 77，往後找到 slot 1；55 與 20 也一樣往後找：</p>
+<p>這種「找下一個空位」的方法稱為<strong>開放定址</strong>（open addressing）；一次看一格的版本稱為<strong>線性探測</strong>（linear probing）。把 54, 26, 93, 17, 77, 31, 44, 55, 20 依序放進表裡：前六個直接落在自己的雜湊位置，接著 44 想進 slot 0 卻撞到 77，往後找到 slot 1；55 與 20 也一樣往後找：</p>
 {figure('linearprobing1')}
-{program("講義完整程式：用線性探查建表", "講義 07 · 線性探查", 'linear_probe',
+{program("講義完整程式：用線性探測建表", "講義 07 · 線性探測", 'linear_probe',
          out_label='預期輸出（slot:元素，-1 是空槽）',
          note="結果和上面的圖一致：44、55、20 因為碰撞落在 1、2、3，slot 7、8 仍是空的。")}
-<p>用開放定址與線性探查建好的表，搜尋時也必須用同樣的方法。找 20 時，雜湊值是 9，但 slot 9 放的是 31。不能直接回傳 false，因為 20 可能是碰撞後被推到別處；只能從 slot 10 開始循序往後找，直到找到 20 或碰到空槽。</p>
-<p>線性探查的缺點是<strong>群聚</strong>（clustering）：被佔用的 slot 連成一段之後，雜湊到這一段<strong>任何一格</strong>的 key 都得走到段尾才找到空位，再把這一段加長一格；段越長越容易被撞上，也就長得越快。上面放 20 時，它的雜湊值是 9，和雜湊到 0 的那幾個數無關，卻因為 9、10 都被佔用而繞進那一段，跳過 77、44、55 才找到空位：</p>
+<p>用開放定址與線性探測建好的表，搜尋時也必須用同樣的方法。找 20 時，雜湊值是 9，但 slot 9 放的是 31。不能直接回傳 false，因為 20 可能是碰撞後被推到別處；只能從 slot 10 開始循序往後找，直到找到 20 或碰到空槽。</p>
+<p>線性探測的缺點是<strong>群聚</strong>（clustering）：被佔用的 slot 連成一段之後，雜湊到這一段<strong>任何一格</strong>的 key 都得走到段尾才找到空位，再把這一段加長一格；段越長越容易被撞上，也就長得越快。上面放 20 時，它的雜湊值是 9，和雜湊到 0 的那幾個數無關，卻因為 9、10 都被佔用而繞進那一段，跳過 77、44、55 才找到空位：</p>
 {figure('clustering')}
-<p>處理群聚的一個方法是<strong>跳格</strong>：碰撞後不找下一格，而是每次跳過幾格，讓碰撞的元素分散開來。例如加 3 探查，碰撞後每隔 3 格檢查一次，直到找到空位。</p>
-{steps('加 3 探查的結果', ['linearprobing2'])}
-{more.plus3_note()}{more.gcd_block()}<p><strong>平方探查</strong>（quadratic probing）是線性探查的變形：重新雜湊時依序加 1、4、9……，不加固定的格數。第一個雜湊值是 $h$ 時，接著試的位置是 $h+1$、$h+4$、$h+9$ 等，跳的距離是連續的完全平方數。</p>
+<p>處理群聚的一個方法是<strong>跳格</strong>：碰撞後不找下一格，而是每次跳過幾格，讓碰撞的元素分散開來。例如加 3 探測，碰撞後每隔 3 格檢查一次，直到找到空位。</p>
+{steps('加 3 探測的結果', ['linearprobing2'])}
+{more.plus3_note()}{more.gcd_block()}<p><strong>平方探測</strong>（quadratic probing）是線性探測的變形：重新雜湊時依序加 1、4、9……，不加固定的格數。第一個雜湊值是 $h$ 時，接著試的位置是 $h+1$、$h+4$、$h+9$ 等，跳的距離是連續的完全平方數。</p>
 {figure('quadratic')}
 {more.quad_note()}<p>另一種處理碰撞的方法是<strong>鏈結法</strong>（chaining）：每個 slot 存一個集合（鏈），同一個 slot 可以放很多個元素。碰撞時，元素一樣放在自己的雜湊位置；只是同一個位置的元素越多，在那個集合裡找東西就越費時。</p>
 {figure('chaining')}
@@ -223,12 +223,12 @@ def hashing():
                    extra='<p>第 <code>probe</code> 次重新雜湊要試 <code>h + probe * probe</code>，再對表的大小取餘數。<code>++probe</code> 寫在計算之前，所以第一次試的是 <code>h + 1</code>。</p>')
     exercise_html = f'''{quiz('hash1')}
 {quiz('hash2')}
-<h3 id="ex-quadratic">練習 2：用平方探查重新雜湊</h3>
-<p>實作以平方探查當作重新雜湊方法的 <code>quadraticProbing</code>：探查序列是 $h, h+1, h+4, h+9, \\dots$。把迴圈裡的空格補好，讓九個鍵都落在大小 11 的表中不同的 slot。</p>
+<h3 id="ex-quadratic">練習 2：用平方探測重新雜湊</h3>
+<p>實作以平方探測當作重新雜湊方法的 <code>quadraticProbing</code>：探測序列是 $h, h+1, h+4, h+9, \\dots$。把迴圈裡的空格補好，讓九個鍵都落在大小 11 的表中不同的 slot。</p>
 {ex2}
-<p class="dx-note">第一個值 105 出現在 slot 0：105 的雜湊值是 6，依序試 7、10、4 都有資料，最後落在 (6 + 16) % 11 = 0。99 的雜湊值 0 已被 105 占用，依序試 1、4、9，落在 (0 + 16) % 11 = 5。和線性探查的測驗題比較，同一組鍵的落點不同。</p>
+<p class="dx-note">第一個值 105 出現在 slot 0：105 的雜湊值是 6，依序試 7、10、4 都有資料，最後落在 (6 + 16) % 11 = 0。99 的雜湊值 0 已被 105 占用，依序試 1、4、9，落在 (0 + 16) % 11 = 5。和線性探測的測驗題比較，同一組鍵的落點不同。</p>
 '''
-    frag_note = ('<p><code>hashFunction</code> 是簡單的餘數法，碰撞時用「加 1」的線性探查。<code>put</code> 假設最後一定會找到空位；'
+    frag_note = ('<p><code>hashFunction</code> 是簡單的餘數法，碰撞時用「加 1」的線性探測。<code>put</code> 假設最後一定會找到空位；'
                  '如果某個非空 slot 裡已經是同一個 key，就<strong>用新的值取代舊的值</strong>。</p>'
                  '<p><code>get</code> 先算出起始的雜湊值，不在那一格就用 <code>rehash</code> 找下一個可能的位置。'
                  '迴圈裡檢查 <code>position == startSlot</code>，確保繞回起點時就停止：所有可能的 slot 都看過了，這個 key 一定不在表中。</p>')
@@ -237,13 +237,13 @@ def hashing():
          card('講義 07 · HashTable 的資料成員與輔助函式', HT_CLASS)
          + card('講義 07 · put', HT_PUT_FRAG) + card('講義 07 · get', HT_GET_FRAG) + frag_note)}
 <h3 id="dx-hash">使用 hashtable.hpp</h3>
-<p>完整的教學類別放在 <code>pythonds3/cppds/hashtable.hpp</code>。標頭版的 <code>put</code> 最多探查一整圈，表滿時丟出 <code>std::overflow_error</code>；<code>get</code> 一樣探查一圈就停。下面依序放入九組 key 與 value：</p>
+<p>完整的教學類別放在 <code>pythonds3/cppds/hashtable.hpp</code>。標頭版的 <code>put</code> 最多探測一整圈，表滿時丟出 <code>std::overflow_error</code>；<code>get</code> 一樣探測一圈就停。下面依序放入九組 key 與 value：</p>
 {program("講義完整程式：建表並印出 slots 與 data", "講義 07 · HashTable 使用範例", 'ht1',
          out_label='預期輸出（第一行是 slots，第二行是 data，- 表示空字串）',
-         note="slots 的排列和前面線性探查的結果相同：類別只是把「key 的探查」和「value 跟著放進同一格」包在一起。")}
+         note="slots 的排列和前面線性探測的結果相同：類別只是把「key 的探測」和「value 跟著放進同一格」包在一起。")}
 <p>接著讀取並修改表中的資料，注意 key 20 的 value 被取代：</p>
 {program("講義完整程式：get 與覆寫", "講義 07 · get 與 put 覆寫", 'ht2',
-         note="get(20) 沿著探查鏈在 slot 3 找到 chicken；put(20, \"duck\") 找到同一個 key，只改 data，slots 不變。get(99) 找不到，回傳空字串，所以印出 []。")}
+         note="get(20) 沿著探測鏈在 slot 3 找到 chicken；put(20, \"duck\") 找到同一個 key，只改 data，slots 不變。get(99) 找不到，回傳空字串，所以印出 []。")}
 {more.hash_negative()}'''
     return fill('hashing', {'hash-table': table_intro, 'hash-load': load, 'hash-functions': funcs,
                             'hash-probing': probing, 'hash-exercise': exercise_html, 'hash-map': map_html,
@@ -253,7 +253,7 @@ def hashing():
 # ---------------------------------------------------------------- P04
 def bubble():
     intro = f'''<h3>排序要數什麼：比較與交換</h3>
-<p><strong>排序</strong>（sorting）是把集合中的元素排成某種順序，例如把單字依字母或長度排列。前面的二分搜尋就得益於排好的資料。排序大量資料很耗計算資源，效率同樣和資料量有關：資料少時，複雜的方法可能得不償失；資料多時，就值得用上各種改進。</p>
+<p><strong>排序</strong>（sorting）是把集合中的元素排成某種順序，例如把單字依字母或長度排列。前面的二元搜尋就得益於排好的資料。排序大量資料很耗計算資源，效率同樣和資料量有關：資料少時，複雜的方法可能得不償失；資料多時，就值得用上各種改進。</p>
 <p>分析排序時看兩種操作。第一是<strong>比較</strong>：判斷兩個值哪個比較小，總比較次數是最常用的衡量方式。第二是<strong>交換</strong>：兩個值的順序不對時要交換位置，交換的成本高，總交換次數也會影響效率。</p>
 {figure('bubblepass')}
 <p>list 有 $n$ 個元素時，第一輪要比較 $n-1$ 對。第二輪開始時最大值已經就位，剩下 $n-1$ 個元素、$n-2$ 對要比。每一輪讓下一個最大值就位，所以總共要 $n-1$ 輪。</p>
@@ -408,33 +408,33 @@ def supplement():
     k = body.rfind('<!--', a + 10, b)
     k = k if k > a else b
     lead, part_a, part_b = body[:a], body[a:k], body[k:]
-    return (lead + fold('A. 平方探查全程追蹤', part_a.rstrip('\n'))
+    return (lead + fold('A. 平方探測全程追蹤', part_a.rstrip('\n'))
             + '\n' + fold('B. put() 會遇到的 4 種情況', part_b.rstrip('\n')))
 
 
 # FAQ entries that come straight from the lecture notes (no （補充） tag).
-IN_NOTES = {'二分搜尋一定比循序搜尋好嗎？', 'get 回傳空字串，怎麼知道 key 到底在不在？'}
+IN_NOTES = {'二元搜尋一定比循序搜尋好嗎？', 'get 回傳空字串，怎麼知道 key 到底在不在？'}
 
 
 def recap():
     qa = [
-        ('二分搜尋一定比循序搜尋好嗎？',
-         '<p>不一定。二分搜尋要求資料已排序，而排序本身要 $O(n\\log n)$。只搜尋一次時，直接循序搜尋 $O(n)$ 反而比較省；同一份資料要搜尋很多次，排序的成本才攤得掉。資料量很小時，兩者差距也不明顯。</p>'),
+        ('二元搜尋一定比循序搜尋好嗎？',
+         '<p>不一定。二元搜尋要求資料已排序，而排序本身要 $O(n\\log n)$。只搜尋一次時，直接循序搜尋 $O(n)$ 反而比較省；同一份資料要搜尋很多次，排序的成本才攤得掉。資料量很小時，兩者差距也不明顯。</p>'),
         ('get 回傳空字串，怎麼知道 key 到底在不在？',
          '<p>在這個教學版的 <code>HashTable</code> 裡分不出來：key 不存在與 value 本來就是空字串，回傳值都是 <code>""</code>。完整的 Map ADT 會另外提供 <code>contains(key)</code>；<code>std::unordered_map</code> 則可以用 <code>find</code> 或 <code>count</code> 判斷。</p>'),
         ('為什麼表的大小常選質數？',
-         '<p>重新雜湊時每次跳 skip 格，只會走過 $m / \\gcd(skip, m)$ 個 slot。skip 和表的大小有公因數時，探查只在部分 slot 之間打轉；表的大小是質數時，1 到 $m - 1$ 的任何 skip 都和它互質，一定走得遍。質數不是必要條件（$m = 10$、skip = 3 也走得遍），線性探查的 skip 是 1，也不需要質數。對餘數法本身來說，取質數只是經驗法則：兩個 key 碰撞的條件是 $m$ 整除兩者的差，質數只是降低 key 的規律剛好和 $m$ 有公因數的機會。</p>'),
+         '<p>重新雜湊時每次跳 skip 格，只會走過 $m / \\gcd(skip, m)$ 個 slot。skip 和表的大小有公因數時，探測只在部分 slot 之間打轉；表的大小是質數時，1 到 $m - 1$ 的任何 skip 都和它互質，一定走得遍。質數不是必要條件（$m = 10$、skip = 3 也走得遍），線性探測的 skip 是 1，也不需要質數。對餘數法本身來說，取質數只是經驗法則：兩個 key 碰撞的條件是 $m$ 整除兩者的差，質數只是降低 key 的規律剛好和 $m$ 有公因數的機會。</p>'),
         ('快速排序最差是 $O(n^2)$，為什麼實務上還常用？',
          '<p>pivot 選得不差時，quicksort 平均是 $O(n\\log n)$，不需要合併排序那樣的 $O(n)$ 暫存空間，存取也集中在同一個 vector 上。median of three 等選 pivot 的方法能降低碰到最差情況的機會；<code>std::sort</code> 常見的實作還會在遞迴太深時改用其他方法，保證最差 $O(n\\log n)$。</p>'),
     ]
     faq = ''.join(details(q if q in IN_NOTES else f'{q}（補充）', a, cls='srch-detail srch-faq') for q, a in qa)
     return f'''<ul class="srch-ul srch-recap">
 <li>搜尋回答「在不在」。<code>std::find</code> 與循序搜尋逐一比對，都是 $O(n)$；資料已排序時，循序搜尋可以提前停止，但仍是 $O(n)$。</li>
-<li>二分搜尋每次比較中間的值，排除一半的範圍，是 $O(\\log n)$；前提是資料已排序。找到就立刻回傳；找不到時要縮到 <code>first &gt; last</code> 才停。遞迴版傳索引範圍 <code>first</code>、<code>last</code>，不複製子 vector；<code>static_cast&lt;int&gt;(aList.size()) - 1</code> 讓空 vector 得到 <code>last = -1</code>。</li>
+<li>二元搜尋每次比較中間的值，排除一半的範圍，是 $O(\\log n)$；前提是資料已排序。找到就立刻回傳；找不到時要縮到 <code>first &gt; last</code> 才停。遞迴版傳索引範圍 <code>first</code>、<code>last</code>，不複製子 vector；<code>static_cast&lt;int&gt;(aList.size()) - 1</code> 讓空 vector 得到 <code>last = -1</code>。</li>
 <li>雜湊用雜湊函數把元素直接對應到 slot：餘數法、折疊法、平方取中法，字串可以加總字元的序數值。負載因子 $\\lambda$ 越大，碰撞越多。</li>
-<li>碰撞解決：開放定址（線性探查、跳格、平方探查）在表內另找空位，線性探查容易群聚；鏈結法讓同一個 slot 存一條鏈，$\\lambda$ 可以超過 1。搜尋時必須沿用插入時的探查方法。</li>
-<li>跳格探查的格數要讓探查走得遍整張表，所以表的大小通常建議用質數。</li>
-<li><code>HashTable</code> 用平行的 <code>slots</code> 與 <code>data</code> 實作 Map ADT 的 <code>put</code>、<code>get</code>：同一個 key 再 put 會取代 value；探查繞回起點就停止。</li>
+<li>碰撞解決：開放定址（線性探測、跳格、平方探測）在表內另找空位，線性探測容易群聚；鏈結法讓同一個 slot 存一條鏈，$\\lambda$ 可以超過 1。搜尋時必須沿用插入時的探測方法。</li>
+<li>跳格探測的格數要讓探測走得遍整張表，所以表的大小通常建議用質數。</li>
+<li><code>HashTable</code> 用平行的 <code>slots</code> 與 <code>data</code> 實作 Map ADT 的 <code>put</code>、<code>get</code>：同一個 key 再 put 會取代 value；探測繞回起點就停止。</li>
 <li>氣泡、選擇、插入排序都是 $O(n^2)$ 次比較。選擇排序每輪最多交換一次；插入排序用移動取代交換，對幾乎排好的資料很快；short bubble 在某一輪沒有交換時提早結束。</li>
 <li>希爾排序先用較大的 gap 對子清單做插入排序，最後 gap 為 1，大致介於 $O(n)$ 與 $O(n^2)$ 之間。</li>
 <li>合併排序切半再合併，$O(n\\log n)$、穩定，但需要 $O(n)$ 額外空間；快速排序用 pivot 做 partition，平均 $O(n\\log n)$、不需額外陣列，最差 $O(n^2)$，可用 median of three 改善。實務上用 <code>std::sort</code>。</li>

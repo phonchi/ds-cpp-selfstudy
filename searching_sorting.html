@@ -474,7 +474,7 @@ mjx-container[jax="CHTML"][display="true"]{max-width:100%;overflow-x:auto;overfl
   <div class="fn-title">章節導覽</div>
   <a href="#prologue" data-target="prologue"><span class="fn-num">P00</span><span class="fn-name">引言</span></a>
   <a href="#seq-search" data-target="seq-search"><span class="fn-num">P01</span><span class="fn-name">循序搜尋</span></a>
-  <a href="#bin-search" data-target="bin-search"><span class="fn-num">P02</span><span class="fn-name">二分搜尋</span></a>
+  <a href="#bin-search" data-target="bin-search"><span class="fn-num">P02</span><span class="fn-name">二元搜尋</span></a>
   <a href="#hashing" data-target="hashing"><span class="fn-num">P03</span><span class="fn-name">雜湊</span></a>
   <a href="#bubble" data-target="bubble"><span class="fn-num">P04</span><span class="fn-name">氣泡排序</span></a>
   <a href="#selection" data-target="selection"><span class="fn-num">P05</span><span class="fn-name">選擇排序</span></a>
@@ -496,7 +496,7 @@ mjx-container[jax="CHTML"][display="true"]{max-width:100%;overflow-x:auto;overfl
   <div class="hero-content">
     <h1><span class="blue">搜尋</span>與<span class="orange">排序</span>演算法</h1>
     <div class="subtitle">cppds Chapters 6–7 — Searching, Hashing &amp; Sorting（對應講義 07）</div>
-    <div class="big-formula">循序搜尋｜二分搜尋｜雜湊｜氣泡｜選擇｜插入｜希爾｜合併｜快速</div>
+    <div class="big-formula">循序搜尋｜二元搜尋｜雜湊｜氣泡｜選擇｜插入｜希爾｜合併｜快速</div>
     <div class="scroll-hint">向下捲動開始互動<span>↓</span></div>
   </div>
 </div>
@@ -518,7 +518,7 @@ mjx-container[jax="CHTML"][display="true"]{max-width:100%;overflow-x:auto;overfl
   <div class="toc-grid">
     <a href="#prologue"><span class="toc-num">P00</span>引言：比較單位與目標</a>
     <a href="#seq-search"><span class="toc-num">P01</span>循序搜尋 Sequential</a>
-    <a href="#bin-search"><span class="toc-num">P02</span>二分搜尋 Binary</a>
+    <a href="#bin-search"><span class="toc-num">P02</span>二元搜尋 Binary</a>
     <a href="#hashing"><span class="toc-num">P03</span>雜湊 Hashing</a>
     <a href="#bubble"><span class="toc-num">P04</span>氣泡排序 Bubble</a>
     <a href="#selection"><span class="toc-num">P05</span>選擇排序 Selection</a>
@@ -542,10 +542,10 @@ mjx-container[jax="CHTML"][display="true"]{max-width:100%;overflow-x:auto;overfl
   <div class="section-number">PROLOGUE · 開場</div>
   <h2>先看懂：演算法分析的「比較」與「目標」 <span class="sec-badge">cppds §6.1–6.2</span></h2>
 <!-- gen:search-prologue -->
-  <p>本章談兩件事：<strong>搜尋</strong>（searching）是從一堆資料中找出特定元素，<strong>排序</strong>（sorting）是把資料重新排成有序狀態。我們從最基本的「逐一比對」開始，再介紹其他演算法；分析時以「比較次數」為主；雜湊、插入排序與合併排序會另外標出探查、移動與寫回的次數。</p>
+  <p>本章談兩件事：<strong>搜尋</strong>（searching）是從一堆資料中找出特定元素，<strong>排序</strong>（sorting）是把資料重新排成有序狀態。我們從最基本的「逐一比對」開始，再介紹其他演算法；分析時以「比較次數」為主；雜湊、插入排序與合併排序會另外標出探測、移動與寫回的次數。</p>
 <h3>為什麼搜尋與排序放在資料結構課</h3>
-<p>同樣是「找一個值」，資料怎麼存，決定了要花多少功夫。資料隨便放，只能一個一個比；資料排好序，每次比較可以排除一半；用雜湊表存，可以直接算出該去哪一格找。本章依序介紹這三種搜尋，再介紹排序：排序讓二分搜尋成為可能，也是練習分析比較次數、最佳與最差情況的好題材。</p>
-<details class="srch-detail" id="srch-ops"><summary>不同存法擅長的操作（補充）</summary><div class="srch-detail-body"><p>沒有一種存法在每種操作上都最快。下表比較幾種存法處理 $n$ 筆資料時的三種問題，$k$ 是範圍內的筆數：</p><div class="table-scroll" tabindex="0" aria-label="表格，可左右捲動"><table class="cmp-table"><thead><tr><th>存法</th><th>某個值在不在</th><th>最小值</th><th>列出某個範圍內的值</th></tr></thead><tbody><tr><td>未排序的 vector</td><td>$O(n)$</td><td>$O(n)$</td><td>$O(n)$</td></tr><tr><td>已排序的 vector</td><td>$O(\log n)$</td><td>$O(1)$</td><td>$O(\log n + k)$</td></tr><tr><td>平衡的二元搜尋樹</td><td>$O(\log n)$</td><td>$O(\log n)$</td><td>$O(\log n + k)$</td></tr><tr><td>最小堆積（min heap）</td><td>$O(n)$</td><td>$O(1)$</td><td>$O(n)$</td></tr><tr><td>雜湊表</td><td>平均 $O(1)$</td><td>$O(n)$</td><td>$O(n)$</td></tr></tbody></table></div><h4>這些次數怎麼來的</h4><ul class="srch-ul"><li><strong>已排序的 vector 找最小值</strong>：最小的就在索引 0，看一格就好，$O(1)$。</li><li><strong>已排序的 vector 列出 $[a, b]$ 之間的值</strong>：先用二分搜尋找到第一個不小於 $a$ 的位置（標準函式庫的 <code>lower_bound</code> 就是做這件事），最多比 $\lfloor \log_2 n \rfloor + 1$ 次。接著從那裡往後一個一個看：看到的值不大於 $b$ 就印出來，這種情況剛好發生 $k$ 次；第一次看到大於 $b$ 的值就停，最多再多看 1 個。總共最多 $(\lfloor \log_2 n \rfloor + 1) + (k + 1)$ 次比較，也就是 $O(\log n + k)$。答案本身有 $k$ 筆，任何方法至少都要花 $k$ 步把它們列出來，所以 $k$ 這一項省不掉。</li><li><strong>平衡的二元搜尋樹</strong>：樹高約 $\log_2 n$。找最小值是從根一路往左走到底，$O(\log n)$。列出範圍時，從根往下找 $a$ 與 $b$ 的兩條路徑，每條最多經過樹高那麼多個節點；比 $a$ 小或比 $b$ 大的子樹整棵跳過，範圍內的 $k$ 個節點各拜訪一次，所以是 $O(\log n + k)$。</li><li><strong>最小堆積</strong>：只規定父節點不大於子節點，所以最小值一定在根，$O(1)$。兄弟之間、不同分支之間沒有大小關係，找某個值或列出範圍都可能要看遍 $n$ 個元素，$O(n)$。</li><li><strong>雜湊表</strong>：假設表的大小 $m$ 和 $n$ 同一個量級、負載因子控制得當、雜湊函數分布良好，而且算一次雜湊值、比一次 key 都是 $O(1)$（例如整數 key）。位置由雜湊值決定，和大小無關，相鄰的值（例如 20 和 21）可能放在表的兩端，所以找最小值、列範圍都得把整張表看一遍，$O(m) = O(n)$；只有「在不在」能直接算出位置，平均 $O(1)$。</li></ul><p>第 9 章會正式介紹二元搜尋樹（Binary Search Tree，BST）與堆積（heap）。要選哪一種存法，看最常做的是哪一種操作。</p></div></details>
+<p>同樣是「找一個值」，資料怎麼存，決定了要花多少功夫。資料隨便放，只能一個一個比；資料排好序，每次比較可以排除一半；用雜湊表存，可以直接算出該去哪一格找。本章依序介紹這三種搜尋，再介紹排序：排序讓二元搜尋成為可能，也是練習分析比較次數、最佳與最差情況的好題材。</p>
+<details class="srch-detail" id="srch-ops"><summary>不同存法擅長的操作（補充）</summary><div class="srch-detail-body"><p>沒有一種存法在每種操作上都最快。下表比較幾種存法處理 $n$ 筆資料時的三種問題，$k$ 是範圍內的筆數：</p><div class="table-scroll" tabindex="0" aria-label="表格，可左右捲動"><table class="cmp-table"><thead><tr><th>存法</th><th>某個值在不在</th><th>最小值</th><th>列出某個範圍內的值</th></tr></thead><tbody><tr><td>未排序的 vector</td><td>$O(n)$</td><td>$O(n)$</td><td>$O(n)$</td></tr><tr><td>已排序的 vector</td><td>$O(\log n)$</td><td>$O(1)$</td><td>$O(\log n + k)$</td></tr><tr><td>平衡的二元搜尋樹</td><td>$O(\log n)$</td><td>$O(\log n)$</td><td>$O(\log n + k)$</td></tr><tr><td>最小堆積（min heap）</td><td>$O(n)$</td><td>$O(1)$</td><td>$O(n)$</td></tr><tr><td>雜湊表</td><td>平均 $O(1)$</td><td>$O(n)$</td><td>$O(n)$</td></tr></tbody></table></div><h4>這些次數怎麼來的</h4><ul class="srch-ul"><li><strong>已排序的 vector 找最小值</strong>：最小的就在索引 0，看一格就好，$O(1)$。</li><li><strong>已排序的 vector 列出 $[a, b]$ 之間的值</strong>：先用二元搜尋找到第一個不小於 $a$ 的位置（標準函式庫的 <code>lower_bound</code> 就是做這件事），最多比 $\lfloor \log_2 n \rfloor + 1$ 次。接著從那裡往後一個一個看：看到的值不大於 $b$ 就印出來，這種情況剛好發生 $k$ 次；第一次看到大於 $b$ 的值就停，最多再多看 1 個。總共最多 $(\lfloor \log_2 n \rfloor + 1) + (k + 1)$ 次比較，也就是 $O(\log n + k)$。答案本身有 $k$ 筆，任何方法至少都要花 $k$ 步把它們列出來，所以 $k$ 這一項省不掉。</li><li><strong>平衡的二元搜尋樹</strong>：樹高約 $\log_2 n$。找最小值是從根一路往左走到底，$O(\log n)$。列出範圍時，從根往下找 $a$ 與 $b$ 的兩條路徑，每條最多經過樹高那麼多個節點；比 $a$ 小或比 $b$ 大的子樹整棵跳過，範圍內的 $k$ 個節點各拜訪一次，所以是 $O(\log n + k)$。</li><li><strong>最小堆積</strong>：只規定父節點不大於子節點，所以最小值一定在根，$O(1)$。兄弟之間、不同分支之間沒有大小關係，找某個值或列出範圍都可能要看遍 $n$ 個元素，$O(n)$。</li><li><strong>雜湊表</strong>：假設表的大小 $m$ 和 $n$ 同一個量級、負載因子控制得當、雜湊函數分布良好，而且算一次雜湊值、比一次 key 都是 $O(1)$（例如整數 key）。位置由雜湊值決定，和大小無關，相鄰的值（例如 20 和 21）可能放在表的兩端，所以找最小值、列範圍都得把整張表看一遍，$O(m) = O(n)$；只有「在不在」能直接算出位置，平均 $O(1)$。</li></ul><p>第 9 章會正式介紹二元搜尋樹（Binary Search Tree，BST）與堆積（heap）。要選哪一種存法，看最常做的是哪一種操作。</p></div></details>
 <h3 id="dx-srch">先用標準函式庫：std::find</h3>
 <p><strong>搜尋</strong>（searching）是在一群資料中找出特定元素的過程。最常見的問法是「這個值在不在裡面」，答案是 <code>true</code> 或 <code>false</code>。</p>
 <p>C++ 做一般的線性成員檢查，可以用 <code>&lt;algorithm&gt;</code> 的 <code>std::find(first, last, item)</code>：它從 <code>first</code> 一路往後比到 <code>last</code> 之前，找到就回傳指向那個元素的迭代器，找不到就回傳 <code>last</code>。所以對 <code>vector&lt;int&gt; aList</code>，判斷式寫成 <code>find(aList.begin(), aList.end(), item) != aList.end()</code>。</p>
@@ -564,8 +564,8 @@ mjx-container[jax="CHTML"][display="true"]{max-width:100%;overflow-x:auto;overfl
 <span class="line" data-l="11">}</span></div>
 </div></div></details><div class="expected-out"><span class="eo-tag">預期輸出</span><pre>false
 true</pre></div><p class="dx-note">15 不在 {3, 5, 2, 4, 1} 裡，find 回傳 v.end()，比較結果是 false；3 在裡面，結果是 true。這一行寫起來很短，背後仍然要一個一個比對；搜尋還有其他做法，接下來幾節逐一介紹。</p>
-<p><code>std::find</code> 是標準模板庫（Standard Template Library，STL）裡的演算法。它只要求能一格一格往後走，所以各種容器都能用；代價是它不會利用資料的順序，就算 vector 已經排好，<code>find</code> 仍然從頭比到尾。要利用順序，就得改用下一節的二分搜尋。</p>
-<details class="srch-detail"><summary>標準函式庫裡的其他搜尋工具（補充）</summary><div class="srch-detail-body"><p>STL 大致由四個部分組成：<strong>容器</strong>（<code>vector</code>、<code>set</code>、<code>unordered_map</code> 等）負責存資料，<strong>演算法</strong>（<code>find</code>、<code>sort</code> 等）負責處理資料，<strong>迭代器</strong>（<code>begin()</code>、<code>end()</code>）把兩者接起來，<strong>函式物件</strong>（例如 <code>greater&lt;int&gt;()</code>）讓演算法換一種比較規則，例如 <code>sort</code> 預設由小到大，傳入 <code>greater&lt;int&gt;()</code> 就改成由大到小。</p><div class="table-scroll" tabindex="0" aria-label="表格，可左右捲動"><table class="cmp-table"><thead><tr><th>寫法</th><th>做法</th><th>需要的條件</th><th>比較次數</th></tr></thead><tbody><tr><td><code>find(first, last, x)</code></td><td>循序搜尋</td><td>無</td><td>$O(n)$</td></tr><tr><td><code>binary_search(first, last, x)</code></td><td>二分搜尋，回傳 <code>bool</code></td><td>範圍已排序</td><td>$O(\log n)$</td></tr><tr><td><code>lower_bound(first, last, x)</code></td><td>二分搜尋，回傳第一個不小於 <code>x</code> 的位置</td><td>範圍已排序</td><td>$O(\log n)$</td></tr><tr><td><code>set&lt;int&gt;::find(x)</code></td><td>沿著平衡搜尋樹往下找</td><td>用 <code>set</code> 存</td><td>$O(\log n)$</td></tr><tr><td><code>unordered_set&lt;int&gt;::count(x)</code></td><td>雜湊</td><td>用 <code>unordered_set</code> 存</td><td>平均 $O(1)$</td></tr></tbody></table></div><div class="deck-extra">
+<p><code>std::find</code> 是標準模板庫（Standard Template Library，STL）裡的演算法。它只要求能一格一格往後走，所以各種容器都能用；代價是它不會利用資料的順序，就算 vector 已經排好，<code>find</code> 仍然從頭比到尾。要利用順序，就得改用下一節的二元搜尋。</p>
+<details class="srch-detail"><summary>標準函式庫裡的其他搜尋工具（補充）</summary><div class="srch-detail-body"><p>STL 大致由四個部分組成：<strong>容器</strong>（<code>vector</code>、<code>set</code>、<code>unordered_map</code> 等）負責存資料，<strong>演算法</strong>（<code>find</code>、<code>sort</code> 等）負責處理資料，<strong>迭代器</strong>（<code>begin()</code>、<code>end()</code>）把兩者接起來，<strong>函式物件</strong>（例如 <code>greater&lt;int&gt;()</code>）讓演算法換一種比較規則，例如 <code>sort</code> 預設由小到大，傳入 <code>greater&lt;int&gt;()</code> 就改成由大到小。</p><div class="table-scroll" tabindex="0" aria-label="表格，可左右捲動"><table class="cmp-table"><thead><tr><th>寫法</th><th>做法</th><th>需要的條件</th><th>比較次數</th></tr></thead><tbody><tr><td><code>find(first, last, x)</code></td><td>循序搜尋</td><td>無</td><td>$O(n)$</td></tr><tr><td><code>binary_search(first, last, x)</code></td><td>二元搜尋，回傳 <code>bool</code></td><td>範圍已排序</td><td>$O(\log n)$</td></tr><tr><td><code>lower_bound(first, last, x)</code></td><td>二元搜尋，回傳第一個不小於 <code>x</code> 的位置</td><td>範圍已排序</td><td>$O(\log n)$</td></tr><tr><td><code>set&lt;int&gt;::find(x)</code></td><td>沿著平衡搜尋樹往下找</td><td>用 <code>set</code> 存</td><td>$O(\log n)$</td></tr><tr><td><code>unordered_set&lt;int&gt;::count(x)</code></td><td>雜湊</td><td>用 <code>unordered_set</code> 存</td><td>平均 $O(1)$</td></tr></tbody></table></div><div class="deck-extra">
   <div class="dx-label">標準函式庫的幾種搜尋</div>
   <div class="pseudo-code" style="font-size:.8rem;" data-cpp="run" data-expected="true&#10;false&#10;54 at index 5&#10;true&#10;1&#10;"><span class="line" data-l="1"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;algorithm&gt;</span></span>
 <span class="line" data-l="2"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
@@ -745,7 +745,7 @@ false</pre></div><p class="dx-note">44 在索引 4 找到；找 50 時比到 54 
 <details class="srch-detail"><summary>有序版找不到時平均約 n/2 是怎麼算的（補充）</summary><div class="srch-detail-body"><p>假設元素互不相同，要找的值也不等於其中任何一個。$n$ 個元素把數線切成 $n + 1$ 個空隙，再假設要找的值落在每個空隙的機率相同。</p><p>落在第 1 個元素之前：比第 1 個就發現它比目標大，停下，1 次。落在第 $i$ 個與第 $i + 1$ 個之間：要比到第 $i + 1$ 個才停，$i + 1$ 次。比全部都大：比完 $n$ 個，$n$ 次。平均是</p><p>$$\frac{1 + 2 + \cdots + n + n}{n + 1} = \frac{\frac{n(n+1)}{2} + n}{n + 1} = \frac{n}{2} + \frac{n}{n+1} \approx \frac{n}{2}$$</p><p>例如 $n = 10$ 時是 $\frac{65}{11} \approx 5.9$ 次。值在 list 裡、而且在每個位置的機率相同時，第 $i$ 個找到要比 $i$ 次，平均 $\frac{1 + 2 + \cdots + n}{n} = \frac{n+1}{2}$，有序與否都一樣。表中的 $\frac{n}{2}$ 是 $n$ 很大時的近似。</p></div></details>
 
 
-  <p>兩種版本的大 $O$ 都是 $O(n)$，有序版只是<strong>常數變小</strong>。要更快就得換演算法，也就是下一節的二分搜尋。</p>
+  <p>兩種版本的大 $O$ 都是 $O(n)$，有序版只是<strong>常數變小</strong>。要更快就得換演算法，也就是下一節的二元搜尋。</p>
 <div class="quiz-box" id="quiz-sequential">
   <div class="quiz-label">QUIZ</div>
   <p>對有序串列 [3, 5, 6, 8, 11, 12, 14, 15, 17, 18] 做循序搜尋，要判定 key 13 不在裡面，需要幾次比較？</p>
@@ -764,11 +764,11 @@ false</pre></div><p class="dx-note">44 在索引 4 找到；找 50 時比到 54 
 <!-- PART 02: Binary Search -->
 <!-- ============================================================ -->
 <section id="bin-search">
-  <div class="section-number">PART 02 · 二分搜尋</div>
-  <h2>二分搜尋：每次砍掉一半的可能位置 <span class="sec-badge">cppds §6.4</span></h2>
+  <div class="section-number">PART 02 · 二元搜尋</div>
+  <h2>二元搜尋：每次砍掉一半的可能位置 <span class="sec-badge">cppds §6.4</span></h2>
 <!-- gen:search-bin-search -->
   <p>list <strong>已排序</strong>時，可以直接看正中間那一個：比目標大就往左半找，比目標小就往右半找，剛好相等就找到了。每次比較都<strong>排除一半</strong>，所以總比較次數最多 $\lfloor \log_2 n \rfloor + 1$。</p>
-<figure class="srch-figure" id="srch-figure-binsearch"><div class="srch-figure-scroll" tabindex="0" role="region" aria-label="已排序的 vector：17, 20, 26, 31, 44, 54, 55, 65, 77, 93。Start 箭頭指向中間的 44，再彎到 65，最後彎回 54。"><img src="assets/figures/ch7/binsearch.png" alt="已排序的 vector：17, 20, 26, 31, 44, 54, 55, 65, 77, 93。Start 箭頭指向中間的 44，再彎到 65，最後彎回 54。" width="384" height="117" style="--figure-width:384px" loading="lazy"></div><figcaption>用二分搜尋找 54：先比中間的 44，54 比較大，左半邊連同 44 都可以丟掉；再比右半邊中間的 65，54 比較小，丟掉 65 和它右邊的數；第三次比到 54，找到了。</figcaption></figure>
+<figure class="srch-figure" id="srch-figure-binsearch"><div class="srch-figure-scroll" tabindex="0" role="region" aria-label="已排序的 vector：17, 20, 26, 31, 44, 54, 55, 65, 77, 93。Start 箭頭指向中間的 44，再彎到 65，最後彎回 54。"><img src="assets/figures/ch7/binsearch.png" alt="已排序的 vector：17, 20, 26, 31, 44, 54, 55, 65, 77, 93。Start 箭頭指向中間的 44，再彎到 65，最後彎回 54。" width="384" height="117" style="--figure-width:384px" loading="lazy"></div><figcaption>用二元搜尋找 54：先比中間的 44，54 比較大，左半邊連同 44 都可以丟掉；再比右半邊中間的 65，54 比較小，丟掉 65 和它右邊的數；第三次比到 54，找到了。</figcaption></figure>
 <p>如果中間的值不是要找的值，就利用「有序」這個性質排除一半：要找的值比中間大，左半邊連同中間那個都不可能是答案，只要在右半邊繼續找；比中間小就換成左半邊。在剩下的一半重複同樣的動作。</p>
 <h3>課程標頭裡的 binarySearch</h3>
 <p>本章的搜尋函式都放在課程標頭 <code>pythonds3/cppds/searching.hpp</code>，程式 <code>#include</code> 之後就能直接呼叫。標頭版的 <code>binarySearch</code> 在每次比較前印出 <code>midpoint - first</code>，也就是中點離目前範圍左端有幾格，方便觀察範圍怎麼縮小。</p>
@@ -811,7 +811,7 @@ false</pre></div><p class="dx-note">找 44：範圍是索引 0 到 9，中點 4 
 <div class="table-scroll" tabindex="0" aria-label="表格，可左右捲動"><table class="cmp-table"><thead><tr><th>第幾次比較</th><th>first</th><th>last</th><th>midpoint</th><th>aList[midpoint]</th><th>結果</th></tr></thead><tbody><tr><td>1</td><td>0</td><td>9</td><td>4</td><td>44</td><td>44 &lt; 50，<code>first = 5</code></td></tr><tr><td>2</td><td>5</td><td>9</td><td>7</td><td>65</td><td>65 &gt; 50，<code>last = 6</code></td></tr><tr><td>3</td><td>5</td><td>6</td><td>5</td><td>54</td><td>54 &gt; 50，<code>last = 4</code></td></tr><tr><td>—</td><td>5</td><td>4</td><td>—</td><td>—</td><td><code>first &gt; last</code>，回傳 false</td></tr></tbody></table></div>
 <p>第三次比較時範圍只剩索引 5、6 兩格；54 比 50 大，<code>last</code> 變成 4，比 <code>first</code> 還小，迴圈結束。迴圈版的中點寫成 <code>(first + last) / 2</code>，遞迴版寫成 <code>first + (last - first) / 2</code>，兩者算出的索引相同；後者在 <code>first + last</code> 大到超出 <code>int</code> 範圍時也不會溢位。</p>
 <div class="quiz-box" id="quiz-bin-stop">
-  <div class="quiz-label">QUIZ · 二分搜尋的停止條件</div>
+  <div class="quiz-label">QUIZ · 二元搜尋的停止條件</div>
   <p>迴圈版 binarySearch 在 {17, 20, 26, 31, 44, 54, 55, 65, 77, 93} 中找 50，最後回傳 false。迴圈結束時 first 和 last 各是多少？</p>
   <div class="quiz-options" id="qBinStopOptions">
     <div class="quiz-opt" data-correct="true" data-fb="依序比 44、65、54：44 太小，first 變成 5；65 太大，last 變成 6；54 太大，last 變成 4。first &amp;gt; last，範圍是空的。" onclick="quizCheck('qBinStop', this)"><span class="opt-letter">(A)</span> <span class="opt-text">first = 5，last = 4</span></div>
@@ -822,7 +822,7 @@ false</pre></div><p class="dx-note">找 44：範圍是索引 0 到 9，中點 4 
   <div class="quiz-feedback" id="qBinStopFeedback"></div>
 </div>
 
-<p>二分搜尋是<strong>分而治之</strong>（divide and conquer）策略的例子：把問題切成較小的部分，用某種方式解決較小的部分，再組合出整個問題的答案。</p>
+<p>二元搜尋是<strong>分而治之</strong>（divide and conquer）策略的例子：把問題切成較小的部分，用某種方式解決較小的部分，再組合出整個問題的答案。</p>
 <h3>遞迴版：只傳索引範圍</h3>
 <p>改寫成遞迴時，每次遞迴呼叫處理的是<strong>同一個 vector 上較小的索引範圍</strong>。傳入 <code>first</code> 與 <code>last</code> 就能改變搜尋區間，不必複製出子 vector。<code>binarySearchRec</code> 只是包裝，從整個範圍開始呼叫 <code>binarySearchRecRange</code>。</p>
 <details class="srch-detail"><summary>講義完整程式：binarySearchRec（含標頭裡的函式）</summary><div class="srch-detail-body"><div class="deck-extra">
@@ -891,7 +891,7 @@ false</pre></div><p class="dx-note">標頭的遞迴版印出每次比較的值�
     <div>
       <div class="viz-panel">
         <div class="algo-canvas" id="canvas-bin" style="height:380px;"><div class="bars-container"></div><div class="baseline"></div></div>
-        <div class="status-banner"><span class="status-icon">›</span><span class="status-text" id="binStatus">陣列已排序，按「開始」執行二分搜尋</span></div>
+        <div class="status-banner"><span class="status-icon">›</span><span class="status-text" id="binStatus">陣列已排序，按「開始」執行二元搜尋</span></div>
         <div class="input-row">
           <label>已排序陣列：</label>
           <input type="text" id="binArrInput" value="17, 20, 26, 31, 44, 54, 55, 65, 77, 93">
@@ -936,18 +936,18 @@ false</pre></div><p class="dx-note">標頭的遞迴版印出每次比較的值�
 <h3>分析：最多比幾次</h3>
 <p>從 $n$ 個元素開始，第一次比較後大約剩 $\frac{n}{2}$ 個，第二次後剩 $\frac{n}{4}$，接著 $\frac{n}{8}$……</p>
 <div class="table-scroll" tabindex="0" aria-label="表格，可左右捲動"><table class="cmp-table"><thead><tr><th>比較次數</th><th>大約剩下的元素數</th></tr></thead><tbody><tr><td>1</td><td>$\frac{n}{2}$</td></tr><tr><td>2</td><td>$\frac{n}{4}$</td></tr><tr><td>3</td><td>$\frac{n}{8}$</td></tr><tr><td>…</td><td>…</td></tr><tr><td>$i$</td><td>$\frac{n}{2^i}$</td></tr></tbody></table></div>
-<p>一直切到只剩一個元素時，它要嘛是要找的值，要嘛不是。這時的比較次數 $i$ 滿足 $\frac{n}{2^i} = 1$，解得 $i = \log n$（精確的最多次數是 $\lfloor \log_2 n \rfloor + 1$）。最多比較次數和元素個數成對數關係，所以二分搜尋是 $O(\log n)$。</p>
+<p>一直切到只剩一個元素時，它要嘛是要找的值，要嘛不是。這時的比較次數 $i$ 滿足 $\frac{n}{2^i} = 1$，解得 $i = \log n$（精確的最多次數是 $\lfloor \log_2 n \rfloor + 1$）。最多比較次數和元素個數成對數關係，所以二元搜尋是 $O(\log n)$。</p>
 <details class="srch-detail"><summary>最多比較次數為什麼是 ⌊log₂ n⌋ + 1（補充）</summary><div class="srch-detail-body"><p>設 $B(n)$ 是範圍裡有 $n$ 個元素時最多要比的次數，$B(0) = 0$。比一次中點之後，若沒找到，剩下的較大那一邊有 $\lfloor n/2 \rfloor$ 個元素（中點取 $\lfloor (first + last)/2 \rfloor$，左邊 $\lfloor (n-1)/2 \rfloor$ 個、右邊 $\lfloor n/2 \rfloor$ 個），所以 $B(n) = 1 + B(\lfloor n/2 \rfloor)$。</p><p>設 $2^p \le n &lt; 2^{p+1}$，也就是 $p = \lfloor \log_2 n \rfloor$。$n$ 每次除以 2 取整數，要 $p$ 次才變成 1，再一次變成 0，所以 $B(n) = p + 1 = \lfloor \log_2 n \rfloor + 1$。例如 $n = 10$：$10 \to 5 \to 2 \to 1 \to 0$，最多 4 次，前面找 50 的例子比了 3 次。</p></div></details>
 
   <div class="info-box green">
     <span class="info-label">為何是 log n？</span>
     每次比較讓搜尋範圍變成原本的一半。$n \to n/2 \to n/4 \to \cdots \to 1$，要做 $\log_2 n$ 次切割。<br>
-    <strong>實際算一下：</strong>$n=1{,}000{,}000$ 的 list，循序搜尋最多 $10^6$ 次比較，二分搜尋最多只要 $\lfloor \log_2 10^6 \rfloor + 1 = 20$ 次。
+    <strong>實際算一下：</strong>$n=1{,}000{,}000$ 的 list，循序搜尋最多 $10^6$ 次比較，二元搜尋最多只要 $\lfloor \log_2 10^6 \rfloor + 1 = 20$ 次。
   </div>
 
   <div class="info-box warm">
     <span class="info-label">陷阱</span>
-    二分搜尋的<strong>排序成本</strong>不能忽略。若 list 只搜尋一次，先 $O(n\log n)$ 排序再 $O(\log n)$ 搜尋，反而慢於直接 $O(n)$ 循序搜尋。<strong>多次搜尋同一份排序好的資料</strong>時，二分搜尋才划算。
+    二元搜尋的<strong>排序成本</strong>不能忽略。若 list 只搜尋一次，先 $O(n\log n)$ 排序再 $O(\log n)$ 搜尋，反而慢於直接 $O(n)$ 循序搜尋。<strong>多次搜尋同一份排序好的資料</strong>時，二元搜尋才划算。
   </div>
 
   <div class="info-box">
@@ -956,17 +956,17 @@ false</pre></div><p class="dx-note">標頭的遞迴版印出每次比較的值�
   </div>
 <div class="quiz-box" id="quiz-binary">
   <div class="quiz-label">QUIZ</div>
-  <p>遞迴版二分搜尋傳入索引邊界，並令 midpoint = first + (last - first) / 2。對已排序 vector {3, 5, 6, 8, 11, 12, 14, 15, 17, 18} 找 16，依序比較哪些值？</p>
+  <p>遞迴版二元搜尋傳入索引邊界，並令 midpoint = first + (last - first) / 2。對已排序 vector {3, 5, 6, 8, 11, 12, 14, 15, 17, 18} 找 16，依序比較哪些值？</p>
   <div class="quiz-options" id="qBinaryOptions">
     <div class="quiz-opt" data-correct="false" data-fb="初始邊界是 0 到 9，整數除法得到索引 4（值 11），不是索引 5。" onclick="quizCheck('qBinary', this)"><span class="opt-letter">(A)</span> <span class="opt-text">12, 17, 15</span></div>
-    <div class="quiz-opt" data-correct="false" data-fb="二分搜尋從目前索引範圍的中點開始，不是從尾端。" onclick="quizCheck('qBinary', this)"><span class="opt-letter">(B)</span> <span class="opt-text">18, 17, 15</span></div>
+    <div class="quiz-opt" data-correct="false" data-fb="二元搜尋從目前索引範圍的中點開始，不是從尾端。" onclick="quizCheck('qBinary', this)"><span class="opt-letter">(B)</span> <span class="opt-text">18, 17, 15</span></div>
     <div class="quiz-opt" data-correct="false" data-fb="第一次比較 11 後，邊界變成 5..9；下一個中點是索引 7，也就是 15，不是 14。" onclick="quizCheck('qBinary', this)"><span class="opt-letter">(C)</span> <span class="opt-text">11, 14, 17</span></div>
     <div class="quiz-opt" data-correct="true" data-fb="邊界 0..9 比 11；5..9 比 15；8..9 比 17；下一個範圍為空。整個過程只改索引，不複製子 vector。" onclick="quizCheck('qBinary', this)"><span class="opt-letter">(D)</span> <span class="opt-text">11, 15, 17</span></div>
   </div>
   <div class="quiz-feedback" id="qBinaryFeedback"></div>
 </div>
-<h3 id="ex-binary-rec2">練習 1：不複製子 vector 的遞迴二分搜尋</h3>
-<p>用遞迴實作二分搜尋，而且不複製子 vector：除了 vector 本身，還要把目前範圍的起點與終點索引一起傳下去。把下面的空格補好，讓程式能編譯，找得到 44、找不到 50。</p>
+<h3 id="ex-binary-rec2">練習 1：不複製子 vector 的遞迴二元搜尋</h3>
+<p>用遞迴實作二元搜尋，而且不複製子 vector：除了 vector 本身，還要把目前範圍的起點與終點索引一起傳下去。把下面的空格補好，讓程式能編譯，找得到 44、找不到 50。</p>
 <div class="deck-extra">
   <div class="dx-label">練習 1 · 填空（目前無法編譯）</div>
   <div class="pseudo-code" style="font-size:.8rem;" data-cpp="exercise"><span class="line" data-l="1"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
@@ -1049,9 +1049,9 @@ false</pre></div>
         </div>
         <div class="input-row">
           <label>策略：</label>
-          <button class="preset-btn active" data-strategy="linear">線性探查</button>
-          <button class="preset-btn" data-strategy="plus3">加 3 探查</button>
-          <button class="preset-btn" data-strategy="quad">平方探查</button>
+          <button class="preset-btn active" data-strategy="linear">線性探測</button>
+          <button class="preset-btn" data-strategy="plus3">加 3 探測</button>
+          <button class="preset-btn" data-strategy="quad">平方探測</button>
           <button class="preset-btn" data-strategy="chain">鏈結法</button>
           <button class="btn btn-reset" id="hashClear" style="margin-left:auto;">↺ 清空表</button>
         </div>
@@ -1079,9 +1079,9 @@ false</pre></div>
         <div class="ic-title">何謂碰撞 collision</div>
         <div style="font-size:.84rem;line-height:1.65;">
           兩個不同的 item 雜湊到<strong>同一個 slot</strong>就是碰撞。處理方法：<br>
-          <span class="pill pill-blue">線性探查</span> 往後找第一個空的<br>
-          <span class="pill pill-orange">加 3 探查</span> 每次跳 3 格<br>
-          <span class="pill pill-green">平方探查</span> 依序試 h+1、h+4、h+9…<br>
+          <span class="pill pill-blue">線性探測</span> 往後找第一個空的<br>
+          <span class="pill pill-orange">加 3 探測</span> 每次跳 3 格<br>
+          <span class="pill pill-green">平方探測</span> 依序試 h+1、h+4、h+9…<br>
           <span class="pill pill-purple">鏈結法</span> 在該 slot 接一條 list
         </div>
       </div>
@@ -1222,12 +1222,12 @@ tac: 4 2</pre></div>
 </div></div></details>
 <p>雜湊函數本身<strong>必須有效率</strong>，不能讓計算雜湊值變成儲存與搜尋中最花時間的部分；否則還不如直接用前面的搜尋方法。</p>
 
-  <h3 style="margin-top:1.5rem;">碰撞解決：除了線性探查還有什麼？</h3>
+  <h3 style="margin-top:1.5rem;">碰撞解決：除了線性探測還有什麼？</h3>
 <p>回到碰撞的問題。兩個元素雜湊到同一個 slot 時，需要有系統的方法把第二個元素放進表裡，這個過程稱為<strong>碰撞解決</strong>（collision resolution）。簡單的做法是從原本的雜湊位置開始，一格一格往後找，直到碰到第一個空的 slot；走到表尾就繞回開頭，才能涵蓋整張表。</p>
-<p>這種「找下一個空位」的方法稱為<strong>開放定址</strong>（open addressing）；一次看一格的版本稱為<strong>線性探查</strong>（linear probing）。把 54, 26, 93, 17, 77, 31, 44, 55, 20 依序放進表裡：前六個直接落在自己的雜湊位置，接著 44 想進 slot 0 卻撞到 77，往後找到 slot 1；55 與 20 也一樣往後找：</p>
-<figure class="srch-figure" id="srch-figure-linearprobing1"><div class="srch-figure-scroll" tabindex="0" role="region" aria-label="雜湊表依序為 77, 44, 55, 20, 26, 93, 17, -1, -1, 31, 54；44、55、20 三格是橘色。下方寫著 collision → try the next slot: (pos + 1) % 11。"><img src="assets/figures/ch7/linearprobing1.png" alt="雜湊表依序為 77, 44, 55, 20, 26, 93, 17, -1, -1, 31, 54；44、55、20 三格是橘色。下方寫著 collision → try the next slot: (pos + 1) % 11。" width="720" height="125" style="--figure-width:720px" loading="lazy"></div><figcaption>用線性探查放入九個數。44 和 55 的雜湊值都是 0，20 的雜湊值是 9，三個都撞到已經有資料的格子，只好一格一格往後找，最後落在 1、2、3（橘色）。</figcaption></figure>
-<details class="srch-detail"><summary>講義完整程式：用線性探查建表</summary><div class="srch-detail-body"><div class="deck-extra">
-  <div class="dx-label">講義 07 · 線性探查</div>
+<p>這種「找下一個空位」的方法稱為<strong>開放定址</strong>（open addressing）；一次看一格的版本稱為<strong>線性探測</strong>（linear probing）。把 54, 26, 93, 17, 77, 31, 44, 55, 20 依序放進表裡：前六個直接落在自己的雜湊位置，接著 44 想進 slot 0 卻撞到 77，往後找到 slot 1；55 與 20 也一樣往後找：</p>
+<figure class="srch-figure" id="srch-figure-linearprobing1"><div class="srch-figure-scroll" tabindex="0" role="region" aria-label="雜湊表依序為 77, 44, 55, 20, 26, 93, 17, -1, -1, 31, 54；44、55、20 三格是橘色。下方寫著 collision → try the next slot: (pos + 1) % 11。"><img src="assets/figures/ch7/linearprobing1.png" alt="雜湊表依序為 77, 44, 55, 20, 26, 93, 17, -1, -1, 31, 54；44、55、20 三格是橘色。下方寫著 collision → try the next slot: (pos + 1) % 11。" width="720" height="125" style="--figure-width:720px" loading="lazy"></div><figcaption>用線性探測放入九個數。44 和 55 的雜湊值都是 0，20 的雜湊值是 9，三個都撞到已經有資料的格子，只好一格一格往後找，最後落在 1、2、3（橘色）。</figcaption></figure>
+<details class="srch-detail"><summary>講義完整程式：用線性探測建表</summary><div class="srch-detail-body"><div class="deck-extra">
+  <div class="dx-label">講義 07 · 線性探測</div>
   <div class="pseudo-code" style="font-size:.8rem;" data-cpp="run" data-expected="0:77  1:44  2:55  3:20  4:26  5:93  6:17  7:-1  8:-1  9:31  10:54  &#10;"><span class="line" data-l="1"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
 <span class="line" data-l="2"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
 <span class="line" data-l="3"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
@@ -1247,19 +1247,19 @@ tac: 4 2</pre></div>
 <span class="line" data-l="17">    <span class="kw">return</span> <span class="num">0</span>;</span>
 <span class="line" data-l="18">}</span></div>
 </div></div></details><div class="expected-out"><span class="eo-tag">預期輸出（slot:元素，-1 是空槽）</span><pre>0:77  1:44  2:55  3:20  4:26  5:93  6:17  7:-1  8:-1  9:31  10:54  </pre></div><p class="dx-note">結果和上面的圖一致：44、55、20 因為碰撞落在 1、2、3，slot 7、8 仍是空的。</p>
-<p>用開放定址與線性探查建好的表，搜尋時也必須用同樣的方法。找 20 時，雜湊值是 9，但 slot 9 放的是 31。不能直接回傳 false，因為 20 可能是碰撞後被推到別處；只能從 slot 10 開始循序往後找，直到找到 20 或碰到空槽。</p>
-<p>線性探查的缺點是<strong>群聚</strong>（clustering）：被佔用的 slot 連成一段之後，雜湊到這一段<strong>任何一格</strong>的 key 都得走到段尾才找到空位，再把這一段加長一格；段越長越容易被撞上，也就長得越快。上面放 20 時，它的雜湊值是 9，和雜湊到 0 的那幾個數無關，卻因為 9、10 都被佔用而繞進那一段，跳過 77、44、55 才找到空位：</p>
+<p>用開放定址與線性探測建好的表，搜尋時也必須用同樣的方法。找 20 時，雜湊值是 9，但 slot 9 放的是 31。不能直接回傳 false，因為 20 可能是碰撞後被推到別處；只能從 slot 10 開始循序往後找，直到找到 20 或碰到空槽。</p>
+<p>線性探測的缺點是<strong>群聚</strong>（clustering）：被佔用的 slot 連成一段之後，雜湊到這一段<strong>任何一格</strong>的 key 都得走到段尾才找到空位，再把這一段加長一格；段越長越容易被撞上，也就長得越快。上面放 20 時，它的雜湊值是 9，和雜湊到 0 的那幾個數無關，卻因為 9、10 都被佔用而繞進那一段，跳過 77、44、55 才找到空位：</p>
 <figure class="srch-figure" id="srch-figure-clustering"><div class="srch-figure-scroll" tabindex="0" role="region" aria-label="同一張表，slot 0、1、2 的 77、44、55 是橘色。下方寫著 items hashing to 0 pile up in neighbouring slots。"><img src="assets/figures/ch7/clustering.png" alt="同一張表，slot 0、1、2 的 77、44、55 是橘色。下方寫著 items hashing to 0 pile up in neighbouring slots。" width="720" height="125" style="--figure-width:720px" loading="lazy"></div><figcaption>群聚（clustering）：雜湊值都是 0 的 77、44、55 擠在 0 到 2 格，和前面的 31、54 連成 9、10、0、1、2 一整段。20 的雜湊值是 9，也得走過整段，才在 slot 3 找到空位。</figcaption></figure>
-<p>處理群聚的一個方法是<strong>跳格</strong>：碰撞後不找下一格，而是每次跳過幾格，讓碰撞的元素分散開來。例如加 3 探查，碰撞後每隔 3 格檢查一次，直到找到空位。</p>
-<details class="srch-detail"><summary>逐步圖：加 3 探查的結果</summary><div class="srch-detail-body"><figure class="srch-figure" id="srch-figure-linearprobing2"><div class="srch-figure-scroll" tabindex="0" role="region" aria-label="雜湊表依序為 77, 55, -1, 44, 26, 93, 17, 20, -1, 31, 54；55、44、20 三格是橘色。下方寫著 collision → (pos + 3) % 11。"><img src="assets/figures/ch7/linearprobing2.png" alt="雜湊表依序為 77, 55, -1, 44, 26, 93, 17, 20, -1, 31, 54；55、44、20 三格是橘色。下方寫著 collision → (pos + 3) % 11。" width="720" height="125" style="--figure-width:720px" loading="lazy"></div><figcaption>加 3 探查：碰撞後每次跳 3 格。44 從 0 跳到 3；55 依序試 3、6、9，最後落在 1；20 依序試 1、4，最後落在 7。碰撞的數分散開來，不再擠成一段。</figcaption></figure></div></details>
+<p>處理群聚的一個方法是<strong>跳格</strong>：碰撞後不找下一格，而是每次跳過幾格，讓碰撞的元素分散開來。例如加 3 探測，碰撞後每隔 3 格檢查一次，直到找到空位。</p>
+<details class="srch-detail"><summary>逐步圖：加 3 探測的結果</summary><div class="srch-detail-body"><figure class="srch-figure" id="srch-figure-linearprobing2"><div class="srch-figure-scroll" tabindex="0" role="region" aria-label="雜湊表依序為 77, 55, -1, 44, 26, 93, 17, 20, -1, 31, 54；55、44、20 三格是橘色。下方寫著 collision → (pos + 3) % 11。"><img src="assets/figures/ch7/linearprobing2.png" alt="雜湊表依序為 77, 55, -1, 44, 26, 93, 17, 20, -1, 31, 54；55、44、20 三格是橘色。下方寫著 collision → (pos + 3) % 11。" width="720" height="125" style="--figure-width:720px" loading="lazy"></div><figcaption>加 3 探測：碰撞後每次跳 3 格。44 從 0 跳到 3；55 依序試 3、6、9，最後落在 1；20 依序試 1、4，最後落在 7。碰撞的數分散開來，不再擠成一段。</figcaption></figure></div></details>
 <p>跳格讓碰撞的元素在表裡的位置比較分散，但沒有根本解決群聚：每個 key 走的都是同一套「每次加 3」的路線，沿著這條路線，被佔用的 slot 一樣會連成一串，後來的 key 一樣要走過整串。</p>
-<details class="srch-detail"><summary>為什麼加 3 探查仍然會群聚（補充）</summary><div class="srch-detail-body"><p>沿著「每次加 3」的順序把 slot 重新排一排：0, 3, 6, 9, 1, 4, 7, 10, 2, 5, 8。在這個新順序裡，加 3 探查就是「往下一格」，和線性探查一模一樣。線性探查會連成一串的情形，加 3 探查一樣會發生，只是這一串在原本的表上看起來是分散的。</p></div></details>
-<p>碰撞後另找一個 slot 的過程統稱為<strong>重新雜湊</strong>（rehashing）。線性探查的重新雜湊函數是</p>
+<details class="srch-detail"><summary>為什麼加 3 探測仍然會群聚（補充）</summary><div class="srch-detail-body"><p>沿著「每次加 3」的順序把 slot 重新排一排：0, 3, 6, 9, 1, 4, 7, 10, 2, 5, 8。在這個新順序裡，加 3 探測就是「往下一格」，和線性探測一模一樣。線性探測會連成一串的情形，加 3 探測一樣會發生，只是這一串在原本的表上看起來是分散的。</p></div></details>
+<p>碰撞後另找一個 slot 的過程統稱為<strong>重新雜湊</strong>（rehashing）。線性探測的重新雜湊函數是</p>
 <p>$$\text{rehash}(pos) = (pos + skip) \bmod size$$</p>
 <p>跳的格數必須讓表中每個 slot 最後都會被拜訪到，否則有一部分的表用不到；所以表的大小通常建議用<strong>質數</strong>。例如表有 12 格、每次跳 3 格，從 slot 0 出發只會試 0、3、6、9，其他 8 格永遠用不到；表改成 11 格，同樣每次跳 3 格就能走遍全部 11 格。</p>
-<details class="srch-detail"><summary>為什麼質數走得遍：gcd 條件與探查週期（補充）</summary><div class="srch-detail-body"><p>上式的 size 就是表的大小 $m$。從某一格出發、每次跳 $s$ 格（$s$ 就是 skip），會走過幾格？設 $g$ 是 $s$ 與 $m$ 的最大公因數（greatest common divisor，gcd）。從 0 出發時，每一步的位置都是 $g$ 的倍數，因為 $s$ 與 $m$ 都是 $g$ 的倍數，取餘數之後還是；0 到 $m - 1$ 之間 $g$ 的倍數只有 $\dfrac{m}{g}$ 個。它們也全部走得到：寫成 $s = gs'$、$m = gm'$，這時 $s'$ 與 $m'$ 互質。從 0 出發走 $t$ 步回到 0，表示 $m$ 整除 $ts$，也就是 $m'$ 整除 $ts'$；因為 $s'$ 與 $m'$ 互質，只能是 $m'$ 整除 $t$。所以最少要走 $m' = \dfrac{m}{g}$ 步才回到起點，而且這之前不會走到重複的格子（重複就表示更早回到同一格），$\dfrac{m}{g}$ 步剛好走過那 $\dfrac{m}{g}$ 個 $g$ 的倍數。所以答案是 $\dfrac{m}{\gcd(s, m)}$ 格，接著回到起點重複；真正的條件是 <strong>$s$ 和 $m$ 互質</strong>，也就是 $\gcd(s, m) = 1$。按下面的按鈕換幾組數字試試：</p>
+<details class="srch-detail"><summary>為什麼質數走得遍：gcd 條件與探測週期（補充）</summary><div class="srch-detail-body"><p>上式的 size 就是表的大小 $m$。從某一格出發、每次跳 $s$ 格（$s$ 就是 skip），會走過幾格？設 $g$ 是 $s$ 與 $m$ 的最大公因數（greatest common divisor，gcd）。從 0 出發時，每一步的位置都是 $g$ 的倍數，因為 $s$ 與 $m$ 都是 $g$ 的倍數，取餘數之後還是；0 到 $m - 1$ 之間 $g$ 的倍數只有 $\dfrac{m}{g}$ 個。它們也全部走得到：寫成 $s = gs'$、$m = gm'$，這時 $s'$ 與 $m'$ 互質。從 0 出發走 $t$ 步回到 0，表示 $m$ 整除 $ts$，也就是 $m'$ 整除 $ts'$；因為 $s'$ 與 $m'$ 互質，只能是 $m'$ 整除 $t$。所以最少要走 $m' = \dfrac{m}{g}$ 步才回到起點，而且這之前不會走到重複的格子（重複就表示更早回到同一格），$\dfrac{m}{g}$ 步剛好走過那 $\dfrac{m}{g}$ 個 $g$ 的倍數。所以答案是 $\dfrac{m}{\gcd(s, m)}$ 格，接著回到起點重複；真正的條件是 <strong>$s$ 和 $m$ 互質</strong>，也就是 $\gcd(s, m) = 1$。按下面的按鈕換幾組數字試試：</p>
 <div class="pc-tool" id="pcTool">
-  <div class="pc-title">探查週期：從 slot 0 出發，每次跳 skip 格</div>
+  <div class="pc-title">探測週期：從 slot 0 出發，每次跳 skip 格</div>
   <div class="input-row"><label>表的大小 m：</label>
     <button class="preset-btn" data-pc-m="10">10</button>
     <button class="preset-btn" data-pc-m="11">11</button>
@@ -1292,7 +1292,7 @@ tac: 4 2</pre></div>
       cell.innerHTML = '<span class="pc-idx">' + i + '</span><span class="pc-ord">' + (k >= 0 ? '第 ' + (k + 1) + ' 次' : '走不到') + '</span>';
       slots.appendChild(cell);
     }
-    document.getElementById('pcSeq').textContent = '探查順序：' + seq.join(' → ') + ' → 回到 0';
+    document.getElementById('pcSeq').textContent = '探測順序：' + seq.join(' → ') + ' → 回到 0';
     document.getElementById('pcStat').textContent = 'gcd(' + s + ', ' + m + ') = ' + g + '，走得到 ' + (m / g) + ' / ' + m + ' 格'
       + (g === 1 ? '：整張表都走得到。' : '：有 ' + (m - m / g) + ' 格永遠試不到。');
   }
@@ -1308,10 +1308,10 @@ tac: 4 2</pre></div>
   render();
 })();
 </script>
-<p>講義建議表的大小用質數，理由就在這裡：$m$ 是質數時，1 到 $m - 1$ 的任何跳格數都和 $m$ 互質，怎麼跳都走得遍。質數不是必要條件：$m = 10$、$s = 3$ 也互質，一樣走得遍；線性探查每次只跳 1 格，任何大小都沒問題。</p>
+<p>講義建議表的大小用質數，理由就在這裡：$m$ 是質數時，1 到 $m - 1$ 的任何跳格數都和 $m$ 互質，怎麼跳都走得遍。質數不是必要條件：$m = 10$、$s = 3$ 也互質，一樣走得遍；線性探測每次只跳 1 格，任何大小都沒問題。</p>
 <p>至於餘數法本身，取質數只是經驗法則。兩個 key 碰撞的條件是 $k_1 \bmod m = k_2 \bmod m$，也就是 $m$ 整除 $k_1 - k_2$；不論 $m$ 是不是質數，這個條件都可能成立，質數不能保證不碰撞。key 都是 10 的倍數（10, 20, 30, …）時，$m = 10$ 讓它們全擠在 slot 0，$m = 11$ 就分散開來；反過來，11, 22, 33, 44 對 $m = 11$ 全部碰撞，對 $m = 10$ 卻分別落在 1、2、3、4。選質數只是降低「key 的規律剛好和 $m$ 有公因數」的機會。</p>
 <div class="deck-extra">
-  <div class="dx-label">印出幾組 m 與 skip 的探查週期</div>
+  <div class="dx-label">印出幾組 m 與 skip 的探測週期</div>
   <div class="pseudo-code" style="font-size:.8rem;" data-cpp="run" data-expected="m = 12, skip = 3: 0 3 6 9 (4 of 12 slots)&#10;m = 11, skip = 3: 0 3 6 9 1 4 7 10 2 5 8 (11 of 11 slots)&#10;m = 10, skip = 3: 0 3 6 9 2 5 8 1 4 7 (10 of 10 slots)&#10;m = 10, skip = 2: 0 2 4 6 8 (5 of 10 slots)&#10;"><span class="line" data-l="1"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
 <span class="line" data-l="2"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;numeric&gt;</span><span class="com">   // gcd (C++17)</span></span>
 <span class="line" data-l="3"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
@@ -1341,8 +1341,8 @@ m = 10, skip = 2: 0 2 4 6 8 (5 of 10 slots)</pre></div>
   <p class="dx-note"><code>gcd</code> 在 <code>&lt;numeric&gt;</code>（C++17）。m = 12、skip = 3 只走 4 格；m = 10、skip = 3 雖然 10 不是質數，仍然走得遍。</p>
 </div>
 <div class="quiz-box" id="quiz-probe-cycle">
-  <div class="quiz-label">QUIZ · 探查週期</div>
-  <p>表的大小 m = 12，從 slot 0 出發，每次碰撞後跳 3 格（skip = 3）。一直碰撞下去，最多能探查到幾個不同的 slot？</p>
+  <div class="quiz-label">QUIZ · 探測週期</div>
+  <p>表的大小 m = 12，從 slot 0 出發，每次碰撞後跳 3 格（skip = 3）。一直碰撞下去，最多能探測到幾個不同的 slot？</p>
   <div class="quiz-options" id="qProbeCycleOptions">
     <div class="quiz-opt" data-correct="true" data-fb="gcd(3, 12) = 3，只能走 12 / 3 = 4 格：0、3、6、9，然後回到 0。" onclick="quizCheck('qProbeCycle', this)"><span class="opt-letter">(A)</span> <span class="opt-text">4 個</span></div>
     <div class="quiz-opt" data-correct="false" data-fb="skip 和 m 互質時才走得遍。3 和 12 有公因數 3，走到 9 之後就回到 0。" onclick="quizCheck('qProbeCycle', this)"><span class="opt-letter">(B)</span> <span class="opt-text">12 個</span></div>
@@ -1355,29 +1355,29 @@ m = 10, skip = 2: 0 2 4 6 8 (5 of 10 slots)</pre></div>
   <div class="quiz-label">QUIZ · 表的大小與質數</div>
   <p>關於「雜湊表的大小常選質數」，下列哪一句正確？</p>
   <div class="quiz-options" id="qPrimeOptions">
-    <div class="quiz-opt" data-correct="true" data-fb="m 是質數時，1 到 m − 1 的任何 skip 都和 m 互質，探查序列會走過每個 slot。" onclick="quizCheck('qPrime', this)"><span class="opt-letter">(A)</span> <span class="opt-text">表的大小是質數時，1 到 m − 1 的任何跳格數都走得遍整張表</span></div>
+    <div class="quiz-opt" data-correct="true" data-fb="m 是質數時，1 到 m − 1 的任何 skip 都和 m 互質，探測序列會走過每個 slot。" onclick="quizCheck('qPrime', this)"><span class="opt-letter">(A)</span> <span class="opt-text">表的大小是質數時，1 到 m − 1 的任何跳格數都走得遍整張表</span></div>
     <div class="quiz-opt" data-correct="false" data-fb="11、22、33、44 對 m = 11 全部碰撞。碰撞的條件是 m 整除兩個 key 的差，和 m 是不是質數無關。" onclick="quizCheck('qPrime', this)"><span class="opt-letter">(B)</span> <span class="opt-text">表的大小用質數，餘數法就保證不會碰撞</span></div>
-    <div class="quiz-opt" data-correct="false" data-fb="線性探查每次跳 1 格，gcd(1, m) = 1，任何大小都走得遍。" onclick="quizCheck('qPrime', this)"><span class="opt-letter">(C)</span> <span class="opt-text">線性探查的表大小不是質數，就會有 slot 永遠用不到</span></div>
+    <div class="quiz-opt" data-correct="false" data-fb="線性探測每次跳 1 格，gcd(1, m) = 1，任何大小都走得遍。" onclick="quizCheck('qPrime', this)"><span class="opt-letter">(C)</span> <span class="opt-text">線性探測的表大小不是質數，就會有 slot 永遠用不到</span></div>
     <div class="quiz-opt" data-correct="false" data-fb="條件是 skip 和 m 互質。skip = 3 是質數，但 m = 12 時只能走 4 格。" onclick="quizCheck('qPrime', this)"><span class="opt-letter">(D)</span> <span class="opt-text">只要 skip 是質數，任何大小的表都走得遍</span></div>
   </div>
   <div class="quiz-feedback" id="qPrimeFeedback"></div>
 </div>
 </div></details>
-<p><strong>平方探查</strong>（quadratic probing）是線性探查的變形：重新雜湊時依序加 1、4、9……，不加固定的格數。第一個雜湊值是 $h$ 時，接著試的位置是 $h+1$、$h+4$、$h+9$ 等，跳的距離是連續的完全平方數。</p>
-<figure class="srch-figure" id="srch-figure-quadratic"><div class="srch-figure-scroll" tabindex="0" role="region" aria-label="雜湊表依序為 77, 44, 20, 55, 26, 93, 17, -1, -1, 31, 54；44、20、55 三格是橘色。下方寫著 collision → (h + 1), (h + 4), (h + 9), … % 11。"><img src="assets/figures/ch7/quadratic.png" alt="雜湊表依序為 77, 44, 20, 55, 26, 93, 17, -1, -1, 31, 54；44、20、55 三格是橘色。下方寫著 collision → (h + 1), (h + 4), (h + 9), … % 11。" width="720" height="125" style="--figure-width:720px" loading="lazy"></div><figcaption>平方探查：碰撞後依序試 h + 1、h + 4、h + 9……。44 試一次就落在 1；55 試過 1、4、9、5 都有資料，最後落在 (0 + 25) % 11 = 3；20 試過 10 之後落在 (9 + 4) % 11 = 2。</figcaption></figure>
-<p>平方探查跳的距離越來越大，雜湊值不同的 key 很快就分開，不容易像線性探查那樣連成一長串。</p>
-<details class="srch-detail"><summary>平方探查的兩個限制與推導（補充）</summary><div class="srch-detail-body"><p><strong>雜湊值相同的 key 仍然走同一條路線</strong>：44 和 55 都從 0 出發，都依序試 1、4、9……，這稱為次要群聚（secondary clustering）；前面線性探查的群聚則稱為主要群聚（primary clustering）。</p>
-<p><strong>平方探查不一定走得遍整張表</strong>：表有 11 格、從 slot 2 出發，依序試 2, 3, 6, 0, 7, 5，接著 5, 7, 0, 6, 3 重複，11 格裡只碰得到 6 格。下面推導一般的情形。</p>
-<p>設 $m$ 是奇質數，第 $i$ 次探查的位置是 $(h + i^2) \bmod m$。起點 $h$ 對每一次都一樣，所以兩次探查落在同一格，等於 $i^2 \equiv j^2 \pmod m$，也就是 $m$ 整除 $i^2 - j^2 = (i - j)(i + j)$。</p>
+<p><strong>平方探測</strong>（quadratic probing）是線性探測的變形：重新雜湊時依序加 1、4、9……，不加固定的格數。第一個雜湊值是 $h$ 時，接著試的位置是 $h+1$、$h+4$、$h+9$ 等，跳的距離是連續的完全平方數。</p>
+<figure class="srch-figure" id="srch-figure-quadratic"><div class="srch-figure-scroll" tabindex="0" role="region" aria-label="雜湊表依序為 77, 44, 20, 55, 26, 93, 17, -1, -1, 31, 54；44、20、55 三格是橘色。下方寫著 collision → (h + 1), (h + 4), (h + 9), … % 11。"><img src="assets/figures/ch7/quadratic.png" alt="雜湊表依序為 77, 44, 20, 55, 26, 93, 17, -1, -1, 31, 54；44、20、55 三格是橘色。下方寫著 collision → (h + 1), (h + 4), (h + 9), … % 11。" width="720" height="125" style="--figure-width:720px" loading="lazy"></div><figcaption>平方探測：碰撞後依序試 h + 1、h + 4、h + 9……。44 試一次就落在 1；55 試過 1、4、9、5 都有資料，最後落在 (0 + 25) % 11 = 3；20 試過 10 之後落在 (9 + 4) % 11 = 2。</figcaption></figure>
+<p>平方探測跳的距離越來越大，雜湊值不同的 key 很快就分開，不容易像線性探測那樣連成一長串。</p>
+<details class="srch-detail"><summary>平方探測的兩個限制與推導（補充）</summary><div class="srch-detail-body"><p><strong>雜湊值相同的 key 仍然走同一條路線</strong>：44 和 55 都從 0 出發，都依序試 1、4、9……，這稱為次要群聚（secondary clustering）；前面線性探測的群聚則稱為主要群聚（primary clustering）。</p>
+<p><strong>平方探測不一定走得遍整張表</strong>：表有 11 格、從 slot 2 出發，依序試 2, 3, 6, 0, 7, 5，接著 5, 7, 0, 6, 3 重複，11 格裡只碰得到 6 格。下面推導一般的情形。</p>
+<p>設 $m$ 是奇質數，第 $i$ 次探測的位置是 $(h + i^2) \bmod m$。起點 $h$ 對每一次都一樣，所以兩次探測落在同一格，等於 $i^2 \equiv j^2 \pmod m$，也就是 $m$ 整除 $i^2 - j^2 = (i - j)(i + j)$。</p>
 <p>質數整除一個乘積，就一定整除其中一個因數，所以 $m \mid (i - j)$ 或 $m \mid (i + j)$。只看 $0 \le i, j \le m - 1$ 的情形：前者表示 $i = j$；後者表示 $i + j = m$，或 $i = j = 0$。所以第 $i$ 次和第 $m - i$ 次落在同一格，其他任兩次都落在不同的格子。</p>
-<p>因此 $i = 0, 1, \ldots, \frac{m-1}{2}$ 這 $\frac{m+1}{2}$ 次探查各落在不同的格子；$i = \frac{m+1}{2}, \ldots, m - 1$ 分別和第 $m - i$ 次同一格，只是把前半段倒著再走一遍。$i \ge m$ 時，$i^2 \bmod m$ 和 $(i \bmod m)^2 \bmod m$ 相同，也不會出現新位置。所以一個 key 最多碰到 $\frac{m+1}{2}$ 個不同的 slot。$m = 11$ 時是 6 個：$i = 0$ 到 5 的 $i^2 \bmod 11$ 依序是 0, 1, 4, 9, 5, 3。</p>
+<p>因此 $i = 0, 1, \ldots, \frac{m-1}{2}$ 這 $\frac{m+1}{2}$ 次探測各落在不同的格子；$i = \frac{m+1}{2}, \ldots, m - 1$ 分別和第 $m - i$ 次同一格，只是把前半段倒著再走一遍。$i \ge m$ 時，$i^2 \bmod m$ 和 $(i \bmod m)^2 \bmod m$ 相同，也不會出現新位置。所以一個 key 最多碰到 $\frac{m+1}{2}$ 個不同的 slot。$m = 11$ 時是 6 個：$i = 0$ 到 5 的 $i^2 \bmod 11$ 依序是 0, 1, 4, 9, 5, 3。</p>
 <p>反過來，插入前表裡最多只放了 $\frac{m-1}{2}$ 個元素（負載因子不到一半）時，這 $\frac{m+1}{2}$ 個彼此不同的候選位置不可能全被佔住，一定找得到空位：11 格的表只放了 5 個以下，6 個候選位置至少有一格是空的。這只是保證；表本身仍然可以放超過一半，講義的九個數就放進了 11 格，只是之後的 key 有可能找不到空位。</p>
 <div class="quiz-box" id="quiz-quad">
-  <div class="quiz-label">QUIZ · 平方探查走得到幾格</div>
-  <p>表的大小 m = 11，平方探查依序試 h、h + 1、h + 4、h + 9……（每次都對 11 取餘數）。一個 key 的探查序列最多會碰到幾個不同的 slot？</p>
+  <div class="quiz-label">QUIZ · 平方探測走得到幾格</div>
+  <p>表的大小 m = 11，平方探測依序試 h、h + 1、h + 4、h + 9……（每次都對 11 取餘數）。一個 key 的探測序列最多會碰到幾個不同的 slot？</p>
   <div class="quiz-options" id="qQuadOptions">
     <div class="quiz-opt" data-correct="true" data-fb="m 是奇質數時，i² 除以 m 的餘數只有 (m + 1) / 2 種。從 slot 2 出發依序是 2, 3, 6, 0, 7, 5，之後重複。" onclick="quizCheck('qQuad', this)"><span class="opt-letter">(A)</span> <span class="opt-text">6 個</span></div>
-    <div class="quiz-opt" data-correct="false" data-fb="平方探查不一定走得遍：i 和 11 − i 的平方除以 11 的餘數相同，後半段會重複前半段的位置。" onclick="quizCheck('qQuad', this)"><span class="opt-letter">(B)</span> <span class="opt-text">11 個</span></div>
+    <div class="quiz-opt" data-correct="false" data-fb="平方探測不一定走得遍：i 和 11 − i 的平方除以 11 的餘數相同，後半段會重複前半段的位置。" onclick="quizCheck('qQuad', this)"><span class="opt-letter">(B)</span> <span class="opt-text">11 個</span></div>
     <div class="quiz-opt" data-correct="false" data-fb="i 從 0 試到 10 共 11 次，但 i 和 11 − i 落在同一格，不同的 slot 只有 6 個。" onclick="quizCheck('qQuad', this)"><span class="opt-letter">(C)</span> <span class="opt-text">10 個</span></div>
     <div class="quiz-opt" data-correct="false" data-fb="起點本身也要算：i = 0 到 5 的平方除以 11 的餘數 0, 1, 4, 9, 5, 3 各不相同，共 6 個。" onclick="quizCheck('qQuad', this)"><span class="opt-letter">(D)</span> <span class="opt-text">5 個</span></div>
   </div>
@@ -1388,21 +1388,21 @@ m = 10, skip = 2: 0 2 4 6 8 (5 of 10 slots)</pre></div>
 <figure class="srch-figure" id="srch-figure-chaining"><div class="srch-figure-scroll" tabindex="0" role="region" aria-label="11 格的表，每格是一條 list：slot 0 接著 77 → 44 → 55，slot 9 接著 31 → 20，slot 4、5、6、10 各接一個數，其餘是空的 {}。下方寫著 vector&lt;list&lt;int&gt;&gt; table(11);。"><img src="assets/figures/ch7/chaining.png" alt="11 格的表，每格是一條 list：slot 0 接著 77 → 44 → 55，slot 9 接著 31 → 20，slot 4、5、6、10 各接一個數，其餘是空的 {}。下方寫著 vector&lt;list&lt;int&gt;&gt; table(11);。" width="720" height="290" style="--figure-width:720px" loading="lazy"></div><figcaption>鏈結法（chaining）：每個 slot 存一條 list，碰撞的數直接接在同一條 list 後面，不會占用別的格子。搜尋時先算出 slot，再在那條 list 裡循序找。</figcaption></figure>
 <p>搜尋時先用雜湊函數算出元素應該在的 slot，再用搜尋方法檢查那個 slot 的集合裡有沒有它。</p>
 <h3>開放定址與鏈結法的比較</h3>
-<div class="table-scroll" tabindex="0" aria-label="表格，可左右捲動"><table class="cmp-table"><thead><tr><th></th><th>開放定址（線性、跳格、平方探查）</th><th>鏈結法</th></tr></thead><tbody><tr><td>碰撞的元素放哪裡</td><td>表裡另一個空的 slot</td><td>同一個 slot 的鏈上</td></tr><tr><td>負載因子 $\lambda$</td><td>最多是 1，表滿就放不下</td><td>可以超過 1</td></tr><tr><td>搜尋時看哪些元素</td><td>沿著探查序列，直到找到、碰到空槽或繞回起點</td><td>只看自己那條鏈</td></tr><tr><td>額外空間</td><td>不需要</td><td>每個元素多一個鏈結節點</td></tr><tr><td>$\lambda$ 變大時</td><td>比較次數急遽上升</td><td>大約隨 $\lambda$ 線性增加</td></tr></tbody></table></div>
+<div class="table-scroll" tabindex="0" aria-label="表格，可左右捲動"><table class="cmp-table"><thead><tr><th></th><th>開放定址（線性、跳格、平方探測）</th><th>鏈結法</th></tr></thead><tbody><tr><td>碰撞的元素放哪裡</td><td>表裡另一個空的 slot</td><td>同一個 slot 的鏈上</td></tr><tr><td>負載因子 $\lambda$</td><td>最多是 1，表滿就放不下</td><td>可以超過 1</td></tr><tr><td>搜尋時看哪些元素</td><td>沿著探測序列，直到找到、碰到空槽或繞回起點</td><td>只看自己那條鏈</td></tr><tr><td>額外空間</td><td>不需要</td><td>每個元素多一個鏈結節點</td></tr><tr><td>$\lambda$ 變大時</td><td>比較次數急遽上升</td><td>大約隨 $\lambda$ 線性增加</td></tr></tbody></table></div>
 <p>雜湊函數分布良好、$\lambda$ 控制得當時，兩種方法的搜尋都是平均 $O(1)$。本章下一小節的 <code>HashTable</code> 用開放定址。</p>
 <div class="quiz-box" id="quiz-open-chain">
   <div class="quiz-label">QUIZ · 開放定址與鏈結法</div>
   <p>下列關於開放定址與鏈結法的敘述，哪一句正確？</p>
   <div class="quiz-options" id="qOpenChainOptions">
     <div class="quiz-opt" data-correct="true" data-fb="鏈結法把元素掛在 slot 的鏈上，元素可以比 slot 多；開放定址每個 slot 只放一個元素，λ 最多是 1。" onclick="quizCheck('qOpenChain', this)"><span class="opt-letter">(A)</span> <span class="opt-text">鏈結法的負載因子可以超過 1</span></div>
-    <div class="quiz-opt" data-correct="false" data-fb="元素可能因為碰撞被推到別處，要沿著探查序列找，直到碰到空槽或繞回起點。" onclick="quizCheck('qOpenChain', this)"><span class="opt-letter">(B)</span> <span class="opt-text">開放定址搜尋失敗時，一定只需要檢查雜湊值那一格</span></div>
+    <div class="quiz-opt" data-correct="false" data-fb="元素可能因為碰撞被推到別處，要沿著探測序列找，直到碰到空槽或繞回起點。" onclick="quizCheck('qOpenChain', this)"><span class="opt-letter">(B)</span> <span class="opt-text">開放定址搜尋失敗時，一定只需要檢查雜湊值那一格</span></div>
     <div class="quiz-opt" data-correct="false" data-fb="碰撞照樣會發生，只是碰撞的元素留在同一個 slot 的鏈上，不去佔別的 slot。" onclick="quizCheck('qOpenChain', this)"><span class="opt-letter">(C)</span> <span class="opt-text">鏈結法不會發生碰撞</span></div>
-    <div class="quiz-opt" data-correct="false" data-fb="平方探查在表裡另找空位，屬於開放定址。" onclick="quizCheck('qOpenChain', this)"><span class="opt-letter">(D)</span> <span class="opt-text">平方探查屬於鏈結法的一種</span></div>
+    <div class="quiz-opt" data-correct="false" data-fb="平方探測在表裡另找空位，屬於開放定址。" onclick="quizCheck('qOpenChain', this)"><span class="opt-letter">(D)</span> <span class="opt-text">平方探測屬於鏈結法的一種</span></div>
   </div>
   <div class="quiz-feedback" id="qOpenChainFeedback"></div>
 </div>
 <details class="srch-detail"><summary>雙重雜湊、刪除與名稱（補充）</summary><div class="srch-detail-body"><h4>雙重雜湊（double hashing）</h4>
-<p>線性探查與平方探查的路線只由起點決定，雜湊值相同的 key 就走同一條路。雙重雜湊再用第二個雜湊函數 $h_2$ 決定<strong>每個 key 自己的跳格數</strong>：</p>
+<p>線性探測與平方探測的路線只由起點決定，雜湊值相同的 key 就走同一條路。雙重雜湊再用第二個雜湊函數 $h_2$ 決定<strong>每個 key 自己的跳格數</strong>：</p>
 <p>$$h(k, i) = \big(h_1(k) + i \cdot h_2(k)\big) \bmod m, \quad i = 0, 1, 2, \ldots$$</p>
 <p>以 $m = 11$、$h_2(k) = 1 + (k \bmod 7)$ 依序放入 22、33、44：</p>
 <div class="table-scroll" tabindex="0" aria-label="表格，可左右捲動"><table class="cmp-table"><thead><tr><th>key</th><th>$h_1(k) = k \bmod 11$</th><th>$h_2(k) = 1 + (k \bmod 7)$</th><th>依序試的 slot</th><th>放在</th></tr></thead><tbody><tr><td>22</td><td>0</td><td>2</td><td>0</td><td>0</td></tr><tr><td>33</td><td>0</td><td>6</td><td>0 → 6</td><td>6</td></tr><tr><td>44</td><td>0</td><td>3</td><td>0 → 3</td><td>3</td></tr></tbody></table></div>
@@ -1436,20 +1436,20 @@ m = 10, skip = 2: 0 2 4 6 8 (5 of 10 slots)</pre></div>
 33: h1 = 0, h2 = 6 -&gt; slot 6
 44: h1 = 0, h2 = 3 -&gt; slot 3
 22 -1 -1 44 -1 -1 33 -1 -1 -1 -1 </pre></div>
-  <p class="dx-note">三個 key 的 $h_1$ 都是 0，但跳的格數不同，各走各的路線。用線性探查的話，它們會擠在 0、1、2。</p>
+  <p class="dx-note">三個 key 的 $h_1$ 都是 0，但跳的格數不同，各走各的路線。用線性探測的話，它們會擠在 0、1、2。</p>
 </div>
-<p>$h_2(k)$ 不可以是 0，而且要和 $m$ 互質，探查序列才走得遍整張表；這就是前面的 gcd 條件。$m$ 是質數、$1 \le h_2(k) &lt; m$ 時自動成立。</p>
+<p>$h_2(k)$ 不可以是 0，而且要和 $m$ 互質，探測序列才走得遍整張表；這就是前面的 gcd 條件。$m$ 是質數、$1 \le h_2(k) &lt; m$ 時自動成立。</p>
 <h4>開放定址的刪除</h4>
-<p>開放定址不能直接把要刪的格子清空。用講義的表為例：55 從 slot 0 探查到 2，如果刪掉 slot 1 的 44 並清成空槽，再找 55 時會在 slot 1 碰到空槽就停下，誤判 55 不在。常見的做法是改放「已刪除」的記號（tombstone）：搜尋時跳過它繼續找，插入時可以重新使用這一格。鏈結法只要把元素從鏈上拿掉。</p>
+<p>開放定址不能直接把要刪的格子清空。用講義的表為例：55 從 slot 0 探測到 2，如果刪掉 slot 1 的 44 並清成空槽，再找 55 時會在 slot 1 碰到空槽就停下，誤判 55 不在。常見的做法是改放「已刪除」的記號（tombstone）：搜尋時跳過它繼續找，插入時可以重新使用這一格。鏈結法只要把元素從鏈上拿掉。</p>
 <h4>名稱容易混淆</h4>
 <p>開放定址也叫 closed hashing（元素一定待在表內）；鏈結法也叫 separate chaining、open hashing 或 closed addressing。Open addressing 和 open hashing 指的是相反的兩種做法，本章統一用「開放定址」與「鏈結法」。標準函式庫的 <code>std::unordered_map</code> 常見的實作用鏈結法。</p>
 </div></details>
 
   <div class="info-box">
     <span class="info-label">固定跳格的 rehash：$\text{rehash}(\text{pos}) = (\text{pos} + \text{skip}) \bmod m$</span>
-    <strong>線性探查（linear probing）</strong>：skip = 1，每次往後找下一格。簡單，但容易群聚：被佔用的 slot 連成一段後，撞進這一段的 key 都得走到段尾。<br><br>
-    <strong>加 3 探查（plus-3）</strong>：skip = 3，跳格搜尋。跳的格數要讓探查走得遍整個表；$m = 11$ 是質數，每次跳 3 格可以走遍。<br><br>
-    <strong>平方探查（quadratic probing）</strong>：不套用上面的通式。第 $i$ 次試 $(h + i^2) \bmod m$，每次都從原始雜湊值 $h$ 起算，不是從上一格累加，所以依序是 $h, h+1, h+4, h+9, \ldots$。雜湊值不同的 key 不容易連成一串。<br><br>
+    <strong>線性探測（linear probing）</strong>：skip = 1，每次往後找下一格。簡單，但容易群聚：被佔用的 slot 連成一段後，撞進這一段的 key 都得走到段尾。<br><br>
+    <strong>加 3 探測（plus-3）</strong>：skip = 3，跳格搜尋。跳的格數要讓探測走得遍整個表；$m = 11$ 是質數，每次跳 3 格可以走遍。<br><br>
+    <strong>平方探測（quadratic probing）</strong>：不套用上面的通式。第 $i$ 次試 $(h + i^2) \bmod m$，每次都從原始雜湊值 $h$ 起算，不是從上一格累加，所以依序是 $h, h+1, h+4, h+9, \ldots$。雜湊值不同的 key 不容易連成一串。<br><br>
     <strong>鏈結法（chaining）</strong>：每個 slot 存一條 list（或其他 collection），所有 hash 到該 slot 的 item 都掛在同一條鏈上。$\lambda$ 可以超過 1。
   </div>
 <div class="quiz-box" id="quiz-hash1">
@@ -1465,17 +1465,17 @@ m = 10, skip = 2: 0 2 4 6 8 (5 of 10 slots)</pre></div>
 </div>
 <div class="quiz-box" id="quiz-hash2">
   <div class="quiz-label">QUIZ</div>
-  <p>把這組鍵依序插入恰好 11 格的雜湊表：113, 117, 97, 100, 114, 108, 116, 105, 99，用線性探查解決碰撞。全部插完後，表的內容最接近下列哪一個？</p>
+  <p>把這組鍵依序插入恰好 11 格的雜湊表：113, 117, 97, 100, 114, 108, 116, 105, 99，用線性探測解決碰撞。全部插完後，表的內容最接近下列哪一個？</p>
   <div class="quiz-options" id="qHash2Options">
     <div class="quiz-opt" data-correct="false" data-fb="這一組把 100 放在索引 0，但 100 % 11 = 1，應該在索引 1。" onclick="quizCheck('qHash2', this)"><span class="opt-letter">(A)</span> <span class="opt-text">100, __, __, 113, 114, 105, 116, 117, 97, 108, 99</span></div>
-    <div class="quiz-opt" data-correct="true" data-fb="各鍵對應：99→0、100→1、113→3、114→4、116→6、117→7、105 碰撞後探查到 8、97→9、108 碰撞後探查到 10。" onclick="quizCheck('qHash2', this)"><span class="opt-letter">(B)</span> <span class="opt-text">99, 100, __, 113, 114, __, 116, 117, 105, 97, 108</span></div>
+    <div class="quiz-opt" data-correct="true" data-fb="各鍵對應：99→0、100→1、113→3、114→4、116→6、117→7、105 碰撞後探測到 8、97→9、108 碰撞後探測到 10。" onclick="quizCheck('qHash2', this)"><span class="opt-letter">(B)</span> <span class="opt-text">99, 100, __, 113, 114, __, 116, 117, 105, 97, 108</span></div>
     <div class="quiz-opt" data-correct="false" data-fb="這個排列不符合各鍵取餘數後的結果。" onclick="quizCheck('qHash2', this)"><span class="opt-letter">(C)</span> <span class="opt-text">100, 113, 117, 97, 14, 108, 116, 105, 99, __, __</span></div>
     <div class="quiz-opt" data-correct="false" data-fb="這個鍵的分布不符合 mod 11 的運算結果。" onclick="quizCheck('qHash2', this)"><span class="opt-letter">(D)</span> <span class="opt-text">117, 114, 108, 116, 105, 99, __, __, 97, 100, 113</span></div>
   </div>
   <div class="quiz-feedback" id="qHash2Feedback"></div>
 </div>
-<h3 id="ex-quadratic">練習 2：用平方探查重新雜湊</h3>
-<p>實作以平方探查當作重新雜湊方法的 <code>quadraticProbing</code>：探查序列是 $h, h+1, h+4, h+9, \dots$。把迴圈裡的空格補好，讓九個鍵都落在大小 11 的表中不同的 slot。</p>
+<h3 id="ex-quadratic">練習 2：用平方探測重新雜湊</h3>
+<p>實作以平方探測當作重新雜湊方法的 <code>quadraticProbing</code>：探測序列是 $h, h+1, h+4, h+9, \dots$。把迴圈裡的空格補好，讓九個鍵都落在大小 11 的表中不同的 slot。</p>
 <div class="deck-extra">
   <div class="dx-label">練習 2 · 填空（目前無法編譯）</div>
   <div class="pseudo-code" style="font-size:.8rem;" data-cpp="exercise"><span class="line" data-l="1"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
@@ -1518,7 +1518,7 @@ m = 10, skip = 2: 0 2 4 6 8 (5 of 10 slots)</pre></div>
 <span class="line" data-l="18">    {<span class="num">113</span>,<span class="num">117</span>,<span class="num">97</span>,<span class="num">100</span>,<span class="num">114</span>,<span class="num">108</span>,<span class="num">116</span>,<span class="num">105</span>,<span class="num">99</span>}, <span class="num">11</span>)) cout &lt;&lt; v &lt;&lt; <span class="str">"</span><span class="str"> </span><span class="str">"</span>; }</span></div>
   <div class="expected-out"><span class="eo-tag">解答的輸出</span><pre>105 100 -1 113 114 99 116 117 -1 97 108 </pre></div>
 </div></div></details>
-<p class="dx-note">第一個值 105 出現在 slot 0：105 的雜湊值是 6，依序試 7、10、4 都有資料，最後落在 (6 + 16) % 11 = 0。99 的雜湊值 0 已被 105 占用，依序試 1、4、9，落在 (0 + 16) % 11 = 5。和線性探查的測驗題比較，同一組鍵的落點不同。</p>
+<p class="dx-note">第一個值 105 出現在 slot 0：105 的雜湊值是 6，依序試 7、10、4 都有資料，最後落在 (6 + 16) % 11 = 0。99 的雜湊值 0 已被 105 占用，依序試 1、4、9，落在 (0 + 16) % 11 = 5。和線性探測的測驗題比較，同一組鍵的落點不同。</p>
 
 
   <h3 style="margin-top:1.5rem;">應用：Map ADT（字典／HashTable）</h3>
@@ -1547,8 +1547,8 @@ m = 10, skip = 2: 0 2 4 6 8 (5 of 10 slots)</pre></div>
 <span class="line">    vector&lt;<span class="kw">int</span>&gt; slots; <span class="com">// -1 保留為空槽</span></span>
 <span class="line">    vector&lt;string&gt; data;</span>
 <span class="line">};</span>
-<span class="line"><span class="com">// put 探查一圈仍無空位時 throw overflow_error</span></span></div>
-    <strong>重點：</strong>用兩個平行 vector（<code>slots</code>、<code>data</code>）分別存 key 和 value，索引位置必須對齊。<code>get</code> 時要走和 <code>put</code> 一樣的 rehash 路徑，並在<strong>繞回起點</strong>（<code>position == startSlot</code>）時結束搜尋，這表示整個探查鏈都沒有這個 key。
+<span class="line"><span class="com">// put 探測一圈仍無空位時 throw overflow_error</span></span></div>
+    <strong>重點：</strong>用兩個平行 vector（<code>slots</code>、<code>data</code>）分別存 key 和 value，索引位置必須對齊。<code>get</code> 時要走和 <code>put</code> 一樣的 rehash 路徑，並在<strong>繞回起點</strong>（<code>position == startSlot</code>）時結束搜尋，這表示整個探測鏈都沒有這個 key。
   </div>
 <p>Map ADT 是由 key 與 data 的對應組成的無序集合。<code>HashTable</code> 用兩個平行的 vector 實作：<code>slots</code> 存整數 key，<code>data</code> 在相同的索引存對應的字串。<code>-1</code> 代表空槽，所以這個教學版保留 <code>-1</code>，不接受它當作 key。</p>
 <details class="srch-detail"><summary>講義程式片段：HashTable 的骨架、put 與 get</summary><div class="srch-detail-body"><div class="deck-extra">
@@ -1612,9 +1612,9 @@ m = 10, skip = 2: 0 2 4 6 8 (5 of 10 slots)</pre></div>
 <span class="line" data-l="13">    }</span>
 <span class="line" data-l="14">    <span class="kw">return</span> <span class="str">"</span><span class="str">"</span>;</span>
 <span class="line" data-l="15">}</span></div>
-</div><p><code>hashFunction</code> 是簡單的餘數法，碰撞時用「加 1」的線性探查。<code>put</code> 假設最後一定會找到空位；如果某個非空 slot 裡已經是同一個 key，就<strong>用新的值取代舊的值</strong>。</p><p><code>get</code> 先算出起始的雜湊值，不在那一格就用 <code>rehash</code> 找下一個可能的位置。迴圈裡檢查 <code>position == startSlot</code>，確保繞回起點時就停止：所有可能的 slot 都看過了，這個 key 一定不在表中。</p></div></details>
+</div><p><code>hashFunction</code> 是簡單的餘數法，碰撞時用「加 1」的線性探測。<code>put</code> 假設最後一定會找到空位；如果某個非空 slot 裡已經是同一個 key，就<strong>用新的值取代舊的值</strong>。</p><p><code>get</code> 先算出起始的雜湊值，不在那一格就用 <code>rehash</code> 找下一個可能的位置。迴圈裡檢查 <code>position == startSlot</code>，確保繞回起點時就停止：所有可能的 slot 都看過了，這個 key 一定不在表中。</p></div></details>
 <h3 id="dx-hash">使用 hashtable.hpp</h3>
-<p>完整的教學類別放在 <code>pythonds3/cppds/hashtable.hpp</code>。標頭版的 <code>put</code> 最多探查一整圈，表滿時丟出 <code>std::overflow_error</code>；<code>get</code> 一樣探查一圈就停。下面依序放入九組 key 與 value：</p>
+<p>完整的教學類別放在 <code>pythonds3/cppds/hashtable.hpp</code>。標頭版的 <code>put</code> 最多探測一整圈，表滿時丟出 <code>std::overflow_error</code>；<code>get</code> 一樣探測一圈就停。下面依序放入九組 key 與 value：</p>
 <details class="srch-detail"><summary>講義完整程式：建表並印出 slots 與 data</summary><div class="srch-detail-body"><div class="deck-extra">
   <div class="dx-label">講義 07 · HashTable 使用範例</div>
   <div class="pseudo-code" style="font-size:.8rem;" data-cpp="run" data-expected="77 44 55 20 26 93 17 -1 -1 31 54 &#10;bird goat pig chicken dog lion tiger - - cow cat &#10;"><span class="line" data-l="1"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
@@ -1633,7 +1633,7 @@ m = 10, skip = 2: 0 2 4 6 8 (5 of 10 slots)</pre></div>
 <span class="line" data-l="14">    <span class="kw">return</span> <span class="num">0</span>;</span>
 <span class="line" data-l="15">}</span></div>
 </div></div></details><div class="expected-out"><span class="eo-tag">預期輸出（第一行是 slots，第二行是 data，- 表示空字串）</span><pre>77 44 55 20 26 93 17 -1 -1 31 54&#32;
-bird goat pig chicken dog lion tiger - - cow cat </pre></div><p class="dx-note">slots 的排列和前面線性探查的結果相同：類別只是把「key 的探查」和「value 跟著放進同一格」包在一起。</p>
+bird goat pig chicken dog lion tiger - - cow cat </pre></div><p class="dx-note">slots 的排列和前面線性探測的結果相同：類別只是把「key 的探測」和「value 跟著放進同一格」包在一起。</p>
 <p>接著讀取並修改表中的資料，注意 key 20 的 value 被取代：</p>
 <details class="srch-detail"><summary>講義完整程式：get 與覆寫</summary><div class="srch-detail-body"><div class="deck-extra">
   <div class="dx-label">講義 07 · get 與 put 覆寫</div>
@@ -1658,7 +1658,7 @@ bird goat pig chicken dog lion tiger - - cow cat </pre></div><p class="dx-note">
 </div></div></details><div class="expected-out"><span class="eo-tag">預期輸出</span><pre>chicken tiger
 duck
 bird goat pig duck dog lion tiger - - cow cat&#32;
-[]</pre></div><p class="dx-note">get(20) 沿著探查鏈在 slot 3 找到 chicken；put(20, "duck") 找到同一個 key，只改 data，slots 不變。get(99) 找不到，回傳空字串，所以印出 []。</p>
+[]</pre></div><p class="dx-note">get(20) 沿著探測鏈在 slot 3 找到 chicken；put(20, "duck") 找到同一個 key，只改 data，slots 不變。get(99) 找不到，回傳空字串，所以印出 []。</p>
 <p>標頭版的 <code>hashFunction</code> 寫成 <code>(key % size + size) % size</code>，多的一步是為了負數的 key。C++ 的 <code>%</code> 結果和被除數同號，<code>-3 % 11</code> 是 <code>-3</code>，不能當索引。第一次取餘數得到 $-(size-1)$ 到 $size-1$，加上 <code>size</code> 變成正數，第二次取餘數再拉回 0 到 $size - 1$。key 不是負數時，結果和 <code>key % size</code> 相同。</p><details class="srch-detail"><summary>程式：比較 key % size 與 (key % size + size) % size</summary><div class="srch-detail-body"><div class="deck-extra">
   <div class="dx-label">負數 key 的雜湊值</div>
   <div class="pseudo-code" style="font-size:.8rem;" data-cpp="run" data-expected="15: key % size = 4, (key % size + size) % size = 4&#10;22: key % size = 0, (key % size + size) % size = 0&#10;-3: key % size = -3, (key % size + size) % size = 8&#10;-15: key % size = -4, (key % size + size) % size = 7&#10;"><span class="line" data-l="1"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
@@ -1680,19 +1680,19 @@ bird goat pig duck dog lion tiger - - cow cat&#32;
 
 
   <h3 style="margin-top:1.5rem;">分析：負載因子 $\lambda$ 與比較次數</h3>
-<p>負載因子 $\lambda$ 越大，碰撞越多，平均要比較的次數也越多。線性探查在 $\lambda$ 接近 1 時會急遽變慢；鏈結法的比較次數大約只隨 $\lambda$ 線性增加，比較穩定。</p>
+<p>負載因子 $\lambda$ 越大，碰撞越多，平均要比較的次數也越多。線性探測在 $\lambda$ 接近 1 時會急遽變慢；鏈結法的比較次數大約只隨 $\lambda$ 線性增加，比較穩定。</p>
 <details class="srch-detail"><summary>平均比較次數的公式與推導（補充）</summary><div class="srch-detail-body"><p><strong>假設</strong>：雜湊函數把每個 key 平均、獨立地分到 $m$ 個 slot；表中已有 $n$ 個元素，負載因子 $\lambda = n/m$（開放定址時 $0 \le \lambda &lt; 1$）；成功搜尋時要找的是表中每個 key 的機率相同；中間沒有刪除。下表的數字是表很大時的近似值：</p>
-<div class="table-scroll" tabindex="0" aria-label="表格，可左右捲動"><table class="cmp-table"><thead><tr><th></th><th>成功搜尋</th><th>失敗搜尋</th></tr></thead><tbody><tr><td>線性探查（探查的 slot 數）</td><td>$\approx \frac{1}{2}\left(1 + \frac{1}{1-\lambda}\right)$</td><td>$\approx \frac{1}{2}\left(1 + \frac{1}{(1-\lambda)^2}\right)$</td></tr><tr><td>鏈結法（和 key 比較的次數）</td><td>$\approx 1 + \frac{\lambda}{2}$</td><td>$\approx \lambda$</td></tr></tbody></table></div>
-<p>兩列計的單位不同。線性探查計的是看了幾個 slot，失敗搜尋要把最後碰到的空槽也算進去；鏈結法計的是和鏈上幾個 key 比過。</p>
+<div class="table-scroll" tabindex="0" aria-label="表格，可左右捲動"><table class="cmp-table"><thead><tr><th></th><th>成功搜尋</th><th>失敗搜尋</th></tr></thead><tbody><tr><td>線性探測（探測的 slot 數）</td><td>$\approx \frac{1}{2}\left(1 + \frac{1}{1-\lambda}\right)$</td><td>$\approx \frac{1}{2}\left(1 + \frac{1}{(1-\lambda)^2}\right)$</td></tr><tr><td>鏈結法（和 key 比較的次數）</td><td>$\approx 1 + \frac{\lambda}{2}$</td><td>$\approx \lambda$</td></tr></tbody></table></div>
+<p>兩列計的單位不同。線性探測計的是看了幾個 slot，失敗搜尋要把最後碰到的空槽也算進去；鏈結法計的是和鏈上幾個 key 比過。</p>
 <h4>鏈結法</h4>
 <p><strong>失敗搜尋</strong>：要找的 key 不在表中，得把它那個 slot 的整條鏈看完。$n$ 個元素平均分到 $m$ 條鏈，每條平均有 $n/m = \lambda$ 個元素，所以平均比較 $\lambda$ 次。</p>
 <p><strong>成功搜尋</strong>：新元素接在鏈的尾端。第 $t$ 個放進去的元素（$t = 1, \ldots, n$）進去時，表裡已有 $t - 1$ 個元素，它那條鏈前面平均已有 $\frac{t-1}{m}$ 個；找它時要先比過這些，再比它自己，共 $1 + \frac{t-1}{m}$ 次。對 $n$ 個元素取平均：</p>
 <p>$$\frac{1}{n}\sum_{t=1}^{n}\left(1 + \frac{t-1}{m}\right) = 1 + \frac{n-1}{2m} \approx 1 + \frac{\lambda}{2}$$</p>
-<h4>線性探查</h4>
-<p><strong>失敗搜尋</strong>：先看一個簡化的模型，假設每次探查都像重新隨機挑一個 slot。表裡 $\lambda$ 比例的 slot 被佔用，每次撞到已佔用 slot 的機率約是 $\lambda$。失敗搜尋要一直探查到碰見空槽：第 1 次一定要探查，需要第 2 次的機率約是 $\lambda$，需要第 3 次的機率約是 $\lambda^2$……，平均約是</p>
+<h4>線性探測</h4>
+<p><strong>失敗搜尋</strong>：先看一個簡化的模型，假設每次探測都像重新隨機挑一個 slot。表裡 $\lambda$ 比例的 slot 被佔用，每次撞到已佔用 slot 的機率約是 $\lambda$。失敗搜尋要一直探測到碰見空槽：第 1 次一定要探測，需要第 2 次的機率約是 $\lambda$，需要第 3 次的機率約是 $\lambda^2$……，平均約是</p>
 <p>$$1 + \lambda + \lambda^2 + \cdots = \frac{1}{1-\lambda}$$</p>
-<p>線性探查比這個模型慢，因為群聚：佔用的 slot 連成一段一段，撞進一段就得走到段尾，而段越長越容易被撞上。把群聚算進去的精確分析是 Knuth 的結果（《The Art of Computer Programming》第 3 卷 6.4 節），得到失敗搜尋約 $\frac{1}{2}\left(1 + \frac{1}{(1-\lambda)^2}\right)$ 次。這一條是<strong>引用的結果</strong>，推導要對所有可能的群聚長度做組合計數，這裡不展開；上面的簡化模型只說明了分母的 $1 - \lambda$ 從哪裡來。$\lambda = 0.5$ 時是 2.5 次，簡化模型是 2 次；$\lambda = 0.9$ 時是 50.5 次，簡化模型只有 10 次。群聚在表快滿時影響最大。</p>
-<p><strong>成功搜尋</strong>可以從失敗搜尋推出來。找某個 key 時走的探查路線，和當初插入它時一模一樣；插入時探查的次數，就是「當時」做一次失敗搜尋的次數。設 $U(x)$ 是負載因子為 $x$ 時失敗搜尋的平均次數。元素是在負載因子從 0 慢慢長到 $\lambda$ 的過程中一個一個放進去的，對所有元素平均，就是把 $U$ 在 $0, \frac{1}{m}, \ldots, \frac{n-1}{m}$ 取平均；表很大時，這個平均約等於積分：</p>
+<p>線性探測比這個模型慢，因為群聚：佔用的 slot 連成一段一段，撞進一段就得走到段尾，而段越長越容易被撞上。把群聚算進去的精確分析是 Knuth 的結果（《The Art of Computer Programming》第 3 卷 6.4 節），得到失敗搜尋約 $\frac{1}{2}\left(1 + \frac{1}{(1-\lambda)^2}\right)$ 次。這一條是<strong>引用的結果</strong>，推導要對所有可能的群聚長度做組合計數，這裡不展開；上面的簡化模型只說明了分母的 $1 - \lambda$ 從哪裡來。$\lambda = 0.5$ 時是 2.5 次，簡化模型是 2 次；$\lambda = 0.9$ 時是 50.5 次，簡化模型只有 10 次。群聚在表快滿時影響最大。</p>
+<p><strong>成功搜尋</strong>可以從失敗搜尋推出來。找某個 key 時走的探測路線，和當初插入它時一模一樣；插入時探測的次數，就是「當時」做一次失敗搜尋的次數。設 $U(x)$ 是負載因子為 $x$ 時失敗搜尋的平均次數。元素是在負載因子從 0 慢慢長到 $\lambda$ 的過程中一個一個放進去的，對所有元素平均，就是把 $U$ 在 $0, \frac{1}{m}, \ldots, \frac{n-1}{m}$ 取平均；表很大時，這個平均約等於積分：</p>
 <p>$$S(\lambda) \approx \frac{1}{\lambda}\int_0^{\lambda} U(x)\,dx = \frac{1}{\lambda}\int_0^{\lambda} \frac{1}{2}\left(1 + \frac{1}{(1-x)^2}\right) dx = \frac{1}{2}\left(1 + \frac{1}{1-\lambda}\right)$$</p>
 <p>中間用到 $\int_0^{\lambda} \frac{dx}{(1-x)^2} = \frac{1}{1-\lambda} - 1 = \frac{\lambda}{1-\lambda}$。鏈結法的成功搜尋也能這樣算：插入時那條鏈的長度就是當時失敗搜尋的比較次數 $x$，找它要再多比自己一次，$1 + \frac{1}{\lambda}\int_0^{\lambda} x\,dx = 1 + \frac{\lambda}{2}$，和上面的加總 $1 + \frac{n-1}{2m}$ 只差 $\frac{1}{2m}$，表很大時可以忽略。</p>
 </div></details>
@@ -1700,7 +1700,7 @@ bird goat pig duck dog lion tiger - - cow cat&#32;
 
   <div class="info-box warm">
     <span class="info-label">小實驗</span>
-    試試<strong>用「線性探查」</strong>把 <code>54, 26, 93, 17, 77, 31, 44, 55, 20</code> 全部插入：你會發現 44、55、20 都會發生碰撞，被推到別的槽去。再切換到<strong>「鏈結法」</strong>清空、重做一次，會看到撞到的 item 直接掛在槽下面，不會佔走別人的位置。也可以換成<strong>「加 3 探查」</strong>或<strong>「平方探查」</strong>：同一組數，44、55、20 會落在不同的地方。
+    試試<strong>用「線性探測」</strong>把 <code>54, 26, 93, 17, 77, 31, 44, 55, 20</code> 全部插入：你會發現 44、55、20 都會發生碰撞，被推到別的槽去。再切換到<strong>「鏈結法」</strong>清空、重做一次，會看到撞到的 item 直接掛在槽下面，不會佔走別人的位置。也可以換成<strong>「加 3 探測」</strong>或<strong>「平方探測」</strong>：同一組數，44、55、20 會落在不同的地方。
   </div>
 <!-- /gen:search-hashing -->
 </section>
@@ -1715,7 +1715,7 @@ bird goat pig duck dog lion tiger - - cow cat&#32;
 <!-- gen:search-bubble -->
   <p><strong>Bubble sort</strong> 的想法很單純：每一輪從頭走到尾，遇到「左邊比右邊大」就交換。經過一輪之後，<strong>最大的元素一定會被送到最右邊</strong>，就像氣泡浮到水面一樣。下一輪只要處理剩下的部分，依此類推。</p>
 <h3>排序要數什麼：比較與交換</h3>
-<p><strong>排序</strong>（sorting）是把集合中的元素排成某種順序，例如把單字依字母或長度排列。前面的二分搜尋就得益於排好的資料。排序大量資料很耗計算資源，效率同樣和資料量有關：資料少時，複雜的方法可能得不償失；資料多時，就值得用上各種改進。</p>
+<p><strong>排序</strong>（sorting）是把集合中的元素排成某種順序，例如把單字依字母或長度排列。前面的二元搜尋就得益於排好的資料。排序大量資料很耗計算資源，效率同樣和資料量有關：資料少時，複雜的方法可能得不償失；資料多時，就值得用上各種改進。</p>
 <p>分析排序時看兩種操作。第一是<strong>比較</strong>：判斷兩個值哪個比較小，總比較次數是最常用的衡量方式。第二是<strong>交換</strong>：兩個值的順序不對時要交換位置，交換的成本高，總交換次數也會影響效率。</p>
 <figure class="srch-figure" id="srch-figure-bubblepass"><div class="srch-figure-scroll" tabindex="0" role="region" aria-label="九列陣列，每列有兩格陰影表示正在比較的一對，右邊標示 Exchange 或 No Exchange；最後一列 93 在最右邊，標示 93 in place after first pass。"><img src="assets/figures/ch7/bubblepass.png" alt="九列陣列，每列有兩格陰影表示正在比較的一對，右邊標示 Exchange 或 No Exchange；最後一列 93 在最右邊，標示 93 in place after first pass。" width="420" height="386" style="--figure-width:420px" loading="lazy"></div><figcaption>氣泡排序的第一輪：每次比較相鄰的兩個數（陰影），左邊比較大就交換。54 和 93 這一對順序正確，不交換。93 一路被換到最右邊，這一輪共比較 8 次。</figcaption></figure>
 <p>list 有 $n$ 個元素時，第一輪要比較 $n-1$ 對。第二輪開始時最大值已經就位，剩下 $n-1$ 個元素、$n-2$ 對要比。每一輪讓下一個最大值就位，所以總共要 $n-1$ 輪。</p>
@@ -2359,7 +2359,7 @@ Merging 17 26 54 93 </pre></div><p class="dx-note">Splitting 一路把 vector �
     <div class="quiz-opt" data-correct="false" data-fb="這是原串列的右半，要等整個左半處理並合併完才會輪到。" onclick="quizCheck('qMerge', this)"><span class="opt-letter">(A)</span> <span class="opt-text">[16, 49, 39, 27, 43, 34, 46, 40]</span></div>
     <div class="quiz-opt" data-correct="true" data-fb="mergesort 先對半切、再先遞迴左半：16 個元素的串列，第 1 次遞迴拿前 8 個、第 2 次拿前 4 個、第 3 次拿前 2 個，也就是 [21, 1]。這裡數的是 mergesort 呼叫自己的次數，不含 main 的第一次呼叫，所以和標頭印出的第 3 行 Splitting 不同。" onclick="quizCheck('qMerge', this)"><span class="opt-letter">(B)</span> <span class="opt-text">[21, 1]</span></div>
     <div class="quiz-opt" data-correct="false" data-fb="這個 4 元素串列是第 2 次遞迴呼叫的輸入。" onclick="quizCheck('qMerge', this)"><span class="opt-letter">(C)</span> <span class="opt-text">[21, 1, 26, 45]</span></div>
-    <div class="quiz-opt" data-correct="false" data-fb="單一元素的串列是第 4 次遞迴呼叫的輸入，它會直接觸發基底情況。" onclick="quizCheck('qMerge', this)"><span class="opt-letter">(D)</span> <span class="opt-text">[21]</span></div>
+    <div class="quiz-opt" data-correct="false" data-fb="單一元素的串列是第 4 次遞迴呼叫的輸入，它會直接觸發基本情況。" onclick="quizCheck('qMerge', this)"><span class="opt-letter">(D)</span> <span class="opt-text">[21]</span></div>
   </div>
   <div class="quiz-feedback" id="qMergeFeedback"></div>
 </div>
@@ -2665,7 +2665,7 @@ Descending: 93 77 55 54 44 31 26 20 17 </pre></div><p class="dx-note">同一套 
         <td>遇到 a[pos] &gt; item 即停，鏈結串列也行</td>
       </tr>
       <tr style="background:#fef0e7;">
-        <td><strong>二分搜尋</strong></td>
+        <td><strong>二元搜尋</strong></td>
         <td>$O(1)$ 隨機存取 + 有序</td>
         <td class="best">✓ <strong>才有 $O(\log n)$</strong></td>
         <td>△ 可以，但總時間 $O(n)$</td>
@@ -2728,10 +2728,10 @@ Descending: 93 77 55 54 44 31 26 20 17 </pre></div><p class="dx-note">同一套 
     <span class="pill" style="background:var(--accent);color:#fff;">✗</span> 演算法的核心動作做不到，必須換結構
   </p>
 
-  <h3>三個例子：二分搜尋、快速排序、合併排序</h3>
+  <h3>三個例子：二元搜尋、快速排序、合併排序</h3>
 
   <div class="info-box warm">
-    <span class="info-label">為何陣列才能保留二分搜尋的 $O(\log n)$ 時間？</span>
+    <span class="info-label">為何陣列才能保留二元搜尋的 $O(\log n)$ 時間？</span>
     Binary search 每次跳到 <code>midpoint = first + (last-first)/2</code>。<br>
     　・在 Array：用記憶體位址計算就能 $O(1)$ 取到 a[midpoint]<br>
     　・在 Linked List：要走到第 midpoint 個 node 必須<strong>從頭走 midpoint 步</strong>，每次比較都要 $O(n)$<br><br>
@@ -2759,7 +2759,7 @@ Descending: 93 77 55 54 44 31 26 20 17 </pre></div><p class="dx-note">同一套 
     Hash table <strong>本身的底層</strong>就是一個固定大小（$m$）的 Array：
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.5rem;">
       <div style="background:#fff;padding:.7rem;border-radius:6px;border:1px solid var(--card-border);">
-        <strong style="color:var(--bar-default);">線性 / 平方探查</strong><br>
+        <strong style="color:var(--bar-default);">線性 / 平方探測</strong><br>
         <span style="font-family:'JetBrains Mono',monospace;font-size:.78rem;">純 Array of (key, value)；衝突時往別的 slot 找空位</span>
       </div>
       <div style="background:#fff;padding:.7rem;border-radius:6px;border:1px solid var(--card-border);">
@@ -2779,7 +2779,7 @@ Descending: 93 77 55 54 44 31 26 20 17 </pre></div><p class="dx-note">同一套 
     <div class="ic-title">給定情境，該選哪種底層結構？</div>
     <div style="font-size:.88rem;line-height:1.85;">
       <strong>① 需要快速隨機存取 + 排序後重複搜尋？</strong><br>
-      &nbsp;&nbsp;→ <span class="pill pill-blue">Array</span> + 排序 $O(n\log n)$ 一次 + 二分搜尋 $O(\log n)$ 多次<br>
+      &nbsp;&nbsp;→ <span class="pill pill-blue">Array</span> + 排序 $O(n\log n)$ 一次 + 二元搜尋 $O(\log n)$ 多次<br>
       <br>
       <strong>② 大量「鍵值對」key-value 查詢？</strong><br>
       &nbsp;&nbsp;→ <span class="pill pill-purple">Hash Table</span>（底層 Array），平均 $O(1)$ 查詢<br>
@@ -2788,7 +2788,7 @@ Descending: 93 77 55 54 44 31 26 20 17 </pre></div><p class="dx-note">同一套 
       &nbsp;&nbsp;→ <span class="pill pill-orange">Linked List</span>，必要時排序選 merge sort（$O(1)$ 額外空間版本）<br>
       <br>
       <strong>④ 資料天然有序、僅追加（如 log）？</strong><br>
-      &nbsp;&nbsp;→ 順序儲存（Array 或 file stream），搜尋用循序或二分皆可
+      &nbsp;&nbsp;→ 順序儲存（Array 或 file stream），搜尋用循序或二元搜尋皆可
     </div>
   </div>
 
@@ -3001,7 +3001,7 @@ Dan 90</pre></div>
     <tbody>
       <tr><td>循序搜尋</td><td>$O(1)$</td><td>$O(n)$</td><td class="worst">$O(n)$</td><td>無</td><td>$O(1)$</td></tr>
       <tr><td>循序搜尋 (有序)</td><td>$O(1)$</td><td>$O(n/2)$</td><td>$O(n)$</td><td>已排序</td><td>$O(1)$</td></tr>
-      <tr><td>二分搜尋</td><td class="best">$O(1)$</td><td class="best">$O(\log n)$</td><td class="best">$O(\log n)$</td><td>已排序</td><td>$O(1)$</td></tr>
+      <tr><td>二元搜尋</td><td class="best">$O(1)$</td><td class="best">$O(\log n)$</td><td class="best">$O(\log n)$</td><td>已排序</td><td>$O(1)$</td></tr>
       <tr><td>雜湊 (理想)</td><td class="best">$O(1)$</td><td class="best">$O(1)$</td><td class="worst">$O(n)$</td><td>有 hash 函數</td><td>$O(m)$</td></tr>
     </tbody>
   </table></div>
@@ -3029,7 +3029,7 @@ Dan 90</pre></div>
       <tr><td>需要穩定且效能保證</td><td>合併排序</td><td>始終 $O(n\log n)$、穩定</td></tr>
       <tr><td>記憶體有限</td><td>希爾 / 快速排序</td><td>就地排序</td></tr>
       <tr><td>一般用途、不需要穩定</td><td>快速排序（含中位數策略）或 <code>std::sort</code></td><td>平均 $O(n\log n)$、常數小；自己寫的 quicksort 最差仍是 $O(n^2)$</td></tr>
-      <tr><td>大量搜尋同份資料</td><td>排序後二分搜尋 / 雜湊表</td><td>建立成本攤提</td></tr>
+      <tr><td>大量搜尋同份資料</td><td>排序後二元搜尋 / 雜湊表</td><td>建立成本攤提</td></tr>
       <tr><td>需要 $O(1)$ 平均搜尋</td><td>雜湊表</td><td>用空間換時間</td></tr>
     </tbody>
   </table></div>
@@ -3056,11 +3056,11 @@ Dan 90</pre></div>
 <!-- ============================================================ -->
 <section id="supplement">
   <div class="section-number">SUP · 補充</div>
-  <h2>補充：平方探查與 put() 分支的逐步追蹤 <span class="sec-badge">課程補充</span></h2>
+  <h2>補充：平方探測與 put() 分支的逐步追蹤 <span class="sec-badge">課程補充</span></h2>
 <!-- gen:search-supplement -->
-  <p>這一節把兩個容易卡住的地方一步一步追蹤一次：（A）平方探查把 44、55、20 放進表裡時，為什麼會落在那些位置；（B）Map ADT 的 <code>put()</code> 會遇到的 4 種情況、每種情況什麼時候會發生，以及哪一種才是真正的 collision。</p>
+  <p>這一節把兩個容易卡住的地方一步一步追蹤一次：（A）平方探測把 44、55、20 放進表裡時，為什麼會落在那些位置；（B）Map ADT 的 <code>put()</code> 會遇到的 4 種情況、每種情況什麼時候會發生，以及哪一種才是真正的 collision。</p>
 
-<details class="srch-detail"><summary>A. 平方探查全程追蹤（補充）</summary><div class="srch-detail-body">  <!-- ============= PART A : quadratic probing trace ============= -->
+<details class="srch-detail"><summary>A. 平方探測全程追蹤（補充）</summary><div class="srch-detail-body">  <!-- ============= PART A : quadratic probing trace ============= -->
   <h3 id="sup-quadratic" style="margin-top:1.5rem;">A. Quadratic probing 全程追蹤（m = 11）</h3>
 
   <div class="info-box">
@@ -3132,19 +3132,19 @@ val : 77   44   20   55   26   93   17    .    .   31    54</pre>
     <span class="info-label">先講清楚：什麼是 collision、什麼不是？</span>
     <strong style="display:block;font-size:1.05em;color:var(--accent);">Collision 的判準是「<u>hash 值</u>相同」，不是「key 相同」。</strong>
     <p style="margin-top:.5rem;">正式定義：<strong>兩個<u>不同的 item</u> 經過 <code>hashFunction</code> 後得到<u>同一個 hash 值</u></strong>（也就是 <code>hash(k₁) == hash(k₂)</code>，因此被映射到同一個 slot），這才叫 collision。判 collision 看的是「hash 值」這個運算結果，不是「key 本身」。</p>
-    <p>同一個 key 重複 <code>put</code>（如 <code>h.put(77, "bird")</code> 然後 <code>h.put(77, "eagle")</code>）：hash 值當然會相同，<strong>但兩次塞的是同一個 item</strong>，只是更新同一個 entry，<strong>這不是 collision，也不會新增 entry</strong>。不過如果 77 當初因為碰撞被推到別格，<code>put</code> 仍然要沿著原本的探查路線找到它。collision 必須是「兩個不同 item 撞到同一格」。</p>
+    <p>同一個 key 重複 <code>put</code>（如 <code>h.put(77, "bird")</code> 然後 <code>h.put(77, "eagle")</code>）：hash 值當然會相同，<strong>但兩次塞的是同一個 item</strong>，只是更新同一個 entry，<strong>這不是 collision，也不會新增 entry</strong>。不過如果 77 當初因為碰撞被推到別格，<code>put</code> 仍然要沿著原本的探測路線找到它。collision 必須是「兩個不同 item 撞到同一格」。</p>
     <div class="table-scroll" tabindex="0" aria-label="比較表，可左右捲動"><table class="cmp-table" style="margin-top:.8rem;">
       <thead><tr><th>狀況</th><th>兩個 item 的 hash 值</th><th>是同一個 key 嗎？</th><th>這算 collision 嗎？</th><th><code>put</code> 要做的事</th></tr></thead>
       <tbody>
         <tr><td>狀況一</td><td>相同（必然）</td><td>是（同 key 重複 put）</td><td><span class="pill pill-green">不是</span></td><td>直接覆寫舊值（字典「同 key 重新指定值」的語意）</td></tr>
-        <tr><td>狀況二</td><td><strong>相同</strong>（hash 撞到了）</td><td><strong>否</strong>（不同 key）</td><td><span class="pill pill-orange">是</span></td><td>啟動 rehash 探查，找下一個位置</td></tr>
-        <tr><td>狀況三</td><td>不同</td><td>否</td><td><span class="pill pill-green">不是</span></td><td>彼此不算碰撞；但開放定址下，前一個 key 可能佔掉後一個 key 的雜湊位置，後者仍要探查</td></tr>
+        <tr><td>狀況二</td><td><strong>相同</strong>（hash 撞到了）</td><td><strong>否</strong>（不同 key）</td><td><span class="pill pill-orange">是</span></td><td>啟動 rehash 探測，找下一個位置</td></tr>
+        <tr><td>狀況三</td><td>不同</td><td>否</td><td><span class="pill pill-green">不是</span></td><td>彼此不算碰撞；但開放定址下，前一個 key 可能佔掉後一個 key 的雜湊位置，後者仍要探測</td></tr>
       </tbody>
     </table></div>
-    <p style="margin-top:.5rem;font-size:.92em;">狀況一、二在程式裡都會遇到「<code>slots[hash]</code> 已經有東西」，但只有狀況二是真正的 collision：被佔的 slot 裡是另一個 key，而且它和要放入的 key 雜湊值相同。程式裡只看到「slot 裡的 key 不同」時，只能知道要繼續探查，不能斷定兩者雜湊值相同，因為那個 key 可能是被探查推過來的。</p>
+    <p style="margin-top:.5rem;font-size:.92em;">狀況一、二在程式裡都會遇到「<code>slots[hash]</code> 已經有東西」，但只有狀況二是真正的 collision：被佔的 slot 裡是另一個 key，而且它和要放入的 key 雜湊值相同。程式裡只看到「slot 裡的 key 不同」時，只能知道要繼續探測，不能斷定兩者雜湊值相同，因為那個 key 可能是被探測推過來的。</p>
   </div>
 
-  <h4 style="margin-top:1.2rem;color:var(--accent2);font-family:'Noto Serif TC',serif;">課程強化版本的 <code>put()</code>：探查一圈就停</h4>
+  <h4 style="margin-top:1.2rem;color:var(--accent2);font-family:'Noto Serif TC',serif;">課程強化版本的 <code>put()</code>：探測一圈就停</h4>
   <div class="pseudo-code">
 <span class="line"><span class="kw">void</span> <span class="fn">put</span>(<span class="kw">int</span> key, string value) {</span>
 <span class="line">    <span class="kw">int</span> start = <span class="fn">hashFunction</span>(key);</span>
@@ -3160,14 +3160,14 @@ val : 77   44   20   55   26   93   17    .    .   31    54</pre>
 <span class="line">    } <span class="kw">while</span> (position != start);</span>
 <span class="line">    <span class="kw">throw</span> overflow_error(<span class="str">"hash table is full"</span>);</span>
 <span class="line">}</span></div>
-  <p style="font-size:.9rem;color:var(--muted);">教科書的基本版若只寫「找到空槽或同 key 才停」，滿表時會無限繞圈。課程 header 用起點作哨兵：完整探查一圈後明確丟出 <code>overflow_error</code>。</p>
+  <p style="font-size:.9rem;color:var(--muted);">教科書的基本版若只寫「找到空槽或同 key 才停」，滿表時會無限繞圈。課程 header 用起點作哨兵：完整探測一圈後明確丟出 <code>overflow_error</code>。</p>
 
-  <h4 style="margin-top:1.2rem;color:var(--accent2);font-family:'Noto Serif TC',serif;">把 4 種情況按「碰撞 / 探查」分類</h4>
+  <h4 style="margin-top:1.2rem;color:var(--accent2);font-family:'Noto Serif TC',serif;">把 4 種情況按「碰撞 / 探測」分類</h4>
   <div class="table-scroll" tabindex="0" aria-label="比較表，可左右捲動"><table class="cmp-table">
-    <thead><tr><th></th><th>hash 第一次命中（無探查）</th><th>rehash 探查之後</th></tr></thead>
+    <thead><tr><th></th><th>hash 第一次命中（無探測）</th><th>rehash 探測之後</th></tr></thead>
     <tbody>
-      <tr><td><strong>新增 entry</strong>（slot 是空的）</td><td>① 起始槽直接插入</td><td>③ 探查後遇空槽<br><span style="color:var(--accent3);font-weight:700;">↑ 真正在「處理 collision」的路徑</span></td></tr>
-      <tr><td><strong>覆寫已有同 key</strong>（不是 collision）</td><td>② 起始槽直接更新</td><td>④ 探查後遇同 key<br><span style="color:var(--muted);">沿探查路徑找回既有 key</span></td></tr>
+      <tr><td><strong>新增 entry</strong>（slot 是空的）</td><td>① 起始槽直接插入</td><td>③ 探測後遇空槽<br><span style="color:var(--accent3);font-weight:700;">↑ 真正在「處理 collision」的路徑</span></td></tr>
+      <tr><td><strong>覆寫已有同 key</strong>（不是 collision）</td><td>② 起始槽直接更新</td><td>④ 探測後遇同 key<br><span style="color:var(--muted);">沿探測路徑找回既有 key</span></td></tr>
     </tbody>
   </table></div>
 
@@ -3177,10 +3177,10 @@ val : 77   44   20   55   26   93   17    .    .   31    54</pre>
   <div class="table-scroll" tabindex="0" aria-label="比較表，可左右捲動"><table class="cmp-table">
     <thead><tr><th>步驟</th><th>操作</th><th>hash</th><th>slots[hash]</th><th>屬於哪種情況</th><th>是 collision 嗎？</th><th>為何</th></tr></thead>
     <tbody>
-      <tr><td>1</td><td><code>h.put(77, "bird")</code></td><td>0</td><td><code>-1</code></td><td><strong>① 起始槽直接插入</strong></td><td>—</td><td style="text-align:left;font-family:'Noto Sans TC',sans-serif;">slot 0 空，直接寫入，不必探查</td></tr>
+      <tr><td>1</td><td><code>h.put(77, "bird")</code></td><td>0</td><td><code>-1</code></td><td><strong>① 起始槽直接插入</strong></td><td>—</td><td style="text-align:left;font-family:'Noto Sans TC',sans-serif;">slot 0 空，直接寫入，不必探測</td></tr>
       <tr><td>2</td><td><code>h.put(77, "eagle")</code></td><td>0</td><td><code>77</code></td><td><strong>② 起始槽直接更新</strong></td><td><span class="pill pill-green">否</span></td><td style="text-align:left;font-family:'Noto Sans TC',sans-serif;">slot 0 已有的 key 就是 77，屬於同 key 重新指定值，直接覆寫，<strong>不啟動 rehash</strong></td></tr>
-      <tr><td>3</td><td><code>h.put(44, "goat")</code></td><td>0</td><td><code>77</code> (≠ 44)</td><td><strong>③ 探查後遇空槽</strong></td><td><span class="pill pill-orange">是</span></td><td style="text-align:left;font-family:'Noto Sans TC',sans-serif;">44 和 77 hash 值都是 0（不同 key、相同 hash） → collision → 探查到 slot 1 的空槽後插入</td></tr>
-      <tr><td>4</td><td><code>h.put(44, "lamb")</code></td><td>0</td><td><code>77</code> (≠ 44)</td><td><strong>④ 探查後遇同 key</strong></td><td><span class="pill pill-green">不是新的 collision</span></td><td style="text-align:left;font-family:'Noto Sans TC',sans-serif;">44 真正存於 slot 1；沿既有碰撞探查鏈找到同 key 後覆寫 value</td></tr>
+      <tr><td>3</td><td><code>h.put(44, "goat")</code></td><td>0</td><td><code>77</code> (≠ 44)</td><td><strong>③ 探測後遇空槽</strong></td><td><span class="pill pill-orange">是</span></td><td style="text-align:left;font-family:'Noto Sans TC',sans-serif;">44 和 77 hash 值都是 0（不同 key、相同 hash） → collision → 探測到 slot 1 的空槽後插入</td></tr>
+      <tr><td>4</td><td><code>h.put(44, "lamb")</code></td><td>0</td><td><code>77</code> (≠ 44)</td><td><strong>④ 探測後遇同 key</strong></td><td><span class="pill pill-green">不是新的 collision</span></td><td style="text-align:left;font-family:'Noto Sans TC',sans-serif;">44 真正存於 slot 1；沿既有碰撞探測鏈找到同 key 後覆寫 value</td></tr>
     </tbody>
   </table></div>
 
@@ -3211,7 +3211,7 @@ step 4 (④ h.put(44, "lamb")):   ← 不是 collision，沿著 rehash 路徑找
   </div>
 
   <div class="info-box">
-    <span class="info-label">每個探查位置都要檢查哪兩件事？</span>
+    <span class="info-label">每個探測位置都要檢查哪兩件事？</span>
     每到一格都依序判斷：
     <ul style="margin:.4rem 0 .4rem 1.4rem;line-height:1.8;">
       <li>撞到 <code>-1</code>（空槽）停 → 屬於情況 ③（新插入）</li>
@@ -3231,18 +3231,18 @@ step 4 (④ h.put(44, "lamb")):   ← 不是 collision，沿著 rehash 路徑找
 <!-- gen:search-recap -->
 <ul class="srch-ul srch-recap">
 <li>搜尋回答「在不在」。<code>std::find</code> 與循序搜尋逐一比對，都是 $O(n)$；資料已排序時，循序搜尋可以提前停止，但仍是 $O(n)$。</li>
-<li>二分搜尋每次比較中間的值，排除一半的範圍，是 $O(\log n)$；前提是資料已排序。找到就立刻回傳；找不到時要縮到 <code>first &gt; last</code> 才停。遞迴版傳索引範圍 <code>first</code>、<code>last</code>，不複製子 vector；<code>static_cast&lt;int&gt;(aList.size()) - 1</code> 讓空 vector 得到 <code>last = -1</code>。</li>
+<li>二元搜尋每次比較中間的值，排除一半的範圍，是 $O(\log n)$；前提是資料已排序。找到就立刻回傳；找不到時要縮到 <code>first &gt; last</code> 才停。遞迴版傳索引範圍 <code>first</code>、<code>last</code>，不複製子 vector；<code>static_cast&lt;int&gt;(aList.size()) - 1</code> 讓空 vector 得到 <code>last = -1</code>。</li>
 <li>雜湊用雜湊函數把元素直接對應到 slot：餘數法、折疊法、平方取中法，字串可以加總字元的序數值。負載因子 $\lambda$ 越大，碰撞越多。</li>
-<li>碰撞解決：開放定址（線性探查、跳格、平方探查）在表內另找空位，線性探查容易群聚；鏈結法讓同一個 slot 存一條鏈，$\lambda$ 可以超過 1。搜尋時必須沿用插入時的探查方法。</li>
-<li>跳格探查的格數要讓探查走得遍整張表，所以表的大小通常建議用質數。</li>
-<li><code>HashTable</code> 用平行的 <code>slots</code> 與 <code>data</code> 實作 Map ADT 的 <code>put</code>、<code>get</code>：同一個 key 再 put 會取代 value；探查繞回起點就停止。</li>
+<li>碰撞解決：開放定址（線性探測、跳格、平方探測）在表內另找空位，線性探測容易群聚；鏈結法讓同一個 slot 存一條鏈，$\lambda$ 可以超過 1。搜尋時必須沿用插入時的探測方法。</li>
+<li>跳格探測的格數要讓探測走得遍整張表，所以表的大小通常建議用質數。</li>
+<li><code>HashTable</code> 用平行的 <code>slots</code> 與 <code>data</code> 實作 Map ADT 的 <code>put</code>、<code>get</code>：同一個 key 再 put 會取代 value；探測繞回起點就停止。</li>
 <li>氣泡、選擇、插入排序都是 $O(n^2)$ 次比較。選擇排序每輪最多交換一次；插入排序用移動取代交換，對幾乎排好的資料很快；short bubble 在某一輪沒有交換時提早結束。</li>
 <li>希爾排序先用較大的 gap 對子清單做插入排序，最後 gap 為 1，大致介於 $O(n)$ 與 $O(n^2)$ 之間。</li>
 <li>合併排序切半再合併，$O(n\log n)$、穩定，但需要 $O(n)$ 額外空間；快速排序用 pivot 做 partition，平均 $O(n\log n)$、不需額外陣列，最差 $O(n^2)$，可用 median of three 改善。實務上用 <code>std::sort</code>。</li>
 <li>穩定的排序讓相等元素保持原來的先後，多鍵排序要靠它。本章的氣泡、插入、合併排序穩定；選擇、希爾、快速排序會遠距離交換，不穩定。</li>
 </ul>
 <h3>常見疑問</h3>
-<details class="srch-detail srch-faq"><summary>二分搜尋一定比循序搜尋好嗎？</summary><div class="srch-detail-body"><p>不一定。二分搜尋要求資料已排序，而排序本身要 $O(n\log n)$。只搜尋一次時，直接循序搜尋 $O(n)$ 反而比較省；同一份資料要搜尋很多次，排序的成本才攤得掉。資料量很小時，兩者差距也不明顯。</p></div></details><details class="srch-detail srch-faq"><summary>get 回傳空字串，怎麼知道 key 到底在不在？</summary><div class="srch-detail-body"><p>在這個教學版的 <code>HashTable</code> 裡分不出來：key 不存在與 value 本來就是空字串，回傳值都是 <code>""</code>。完整的 Map ADT 會另外提供 <code>contains(key)</code>；<code>std::unordered_map</code> 則可以用 <code>find</code> 或 <code>count</code> 判斷。</p></div></details><details class="srch-detail srch-faq"><summary>為什麼表的大小常選質數？（補充）</summary><div class="srch-detail-body"><p>重新雜湊時每次跳 skip 格，只會走過 $m / \gcd(skip, m)$ 個 slot。skip 和表的大小有公因數時，探查只在部分 slot 之間打轉；表的大小是質數時，1 到 $m - 1$ 的任何 skip 都和它互質，一定走得遍。質數不是必要條件（$m = 10$、skip = 3 也走得遍），線性探查的 skip 是 1，也不需要質數。對餘數法本身來說，取質數只是經驗法則：兩個 key 碰撞的條件是 $m$ 整除兩者的差，質數只是降低 key 的規律剛好和 $m$ 有公因數的機會。</p></div></details><details class="srch-detail srch-faq"><summary>快速排序最差是 $O(n^2)$，為什麼實務上還常用？（補充）</summary><div class="srch-detail-body"><p>pivot 選得不差時，quicksort 平均是 $O(n\log n)$，不需要合併排序那樣的 $O(n)$ 暫存空間，存取也集中在同一個 vector 上。median of three 等選 pivot 的方法能降低碰到最差情況的機會；<code>std::sort</code> 常見的實作還會在遞迴太深時改用其他方法，保證最差 $O(n\log n)$。</p></div></details>
+<details class="srch-detail srch-faq"><summary>二元搜尋一定比循序搜尋好嗎？</summary><div class="srch-detail-body"><p>不一定。二元搜尋要求資料已排序，而排序本身要 $O(n\log n)$。只搜尋一次時，直接循序搜尋 $O(n)$ 反而比較省；同一份資料要搜尋很多次，排序的成本才攤得掉。資料量很小時，兩者差距也不明顯。</p></div></details><details class="srch-detail srch-faq"><summary>get 回傳空字串，怎麼知道 key 到底在不在？</summary><div class="srch-detail-body"><p>在這個教學版的 <code>HashTable</code> 裡分不出來：key 不存在與 value 本來就是空字串，回傳值都是 <code>""</code>。完整的 Map ADT 會另外提供 <code>contains(key)</code>；<code>std::unordered_map</code> 則可以用 <code>find</code> 或 <code>count</code> 判斷。</p></div></details><details class="srch-detail srch-faq"><summary>為什麼表的大小常選質數？（補充）</summary><div class="srch-detail-body"><p>重新雜湊時每次跳 skip 格，只會走過 $m / \gcd(skip, m)$ 個 slot。skip 和表的大小有公因數時，探測只在部分 slot 之間打轉；表的大小是質數時，1 到 $m - 1$ 的任何 skip 都和它互質，一定走得遍。質數不是必要條件（$m = 10$、skip = 3 也走得遍），線性探測的 skip 是 1，也不需要質數。對餘數法本身來說，取質數只是經驗法則：兩個 key 碰撞的條件是 $m$ 整除兩者的差，質數只是降低 key 的規律剛好和 $m$ 有公因數的機會。</p></div></details><details class="srch-detail srch-faq"><summary>快速排序最差是 $O(n^2)$，為什麼實務上還常用？（補充）</summary><div class="srch-detail-body"><p>pivot 選得不差時，quicksort 平均是 $O(n\log n)$，不需要合併排序那樣的 $O(n)$ 暫存空間，存取也集中在同一個 vector 上。median of three 等選 pivot 的方法能降低碰到最差情況的機會；<code>std::sort</code> 常見的實作還會在遞迴太深時改用其他方法，保證最差 $O(n\log n)$。</p></div></details>
 <!-- /gen:search-recap -->
 </section>
 
@@ -3274,7 +3274,7 @@ step 4 (④ h.put(44, "lamb")):   ← 不是 collision，沿著 rehash 路徑找
 </div>
 <div class="quiz-box">
   <div class="quiz-label">自我檢測 · Q3</div>
-  <p>大小 11 的雜湊表用線性探查放入 54, 26, 93, 17, 77, 31, 44, 55, 20 之後，負載因子 λ 是多少？</p>
+  <p>大小 11 的雜湊表用線性探測放入 54, 26, 93, 17, 77, 31, 44, 55, 20 之後，負載因子 λ 是多少？</p>
   <div class="quiz-options" id="qBank3Options">
     <div class="quiz-opt" data-correct="true" data-fb="λ = 元素個數 / 表的大小 = 9 / 11，約 0.82。碰撞不會改變元素個數。" onclick="quizCheck('qBank3', this)"><span class="opt-letter">(A)</span> <span class="opt-text">9/11</span></div>
     <div class="quiz-opt" data-correct="false" data-fb="2/11 是空槽的比例，負載因子算的是已佔用的比例。" onclick="quizCheck('qBank3', this)"><span class="opt-letter">(B)</span> <span class="opt-text">2/11</span></div>
@@ -3342,8 +3342,8 @@ step 4 (④ h.put(44, "lamb")):   ← 不是 collision，沿著 rehash 路徑找
   <div class="quiz-label">自我檢測 · Q9</div>
   <p>已排序的 vector&lt;int&gt; v 有 n 個元素。用 find(v.begin(), v.end(), x) 判斷 x 在不在，最差情況要比較幾次？</p>
   <div class="quiz-options" id="qBank9Options">
-    <div class="quiz-opt" data-correct="true" data-fb="find 是循序搜尋，不會利用資料已經排好；要用二分搜尋，得改呼叫 binary_search 或自己寫。" onclick="quizCheck('qBank9', this)"><span class="opt-letter">(A)</span> <span class="opt-text">n 次</span></div>
-    <div class="quiz-opt" data-correct="false" data-fb="find 不知道資料有序，不會自動改用二分搜尋。" onclick="quizCheck('qBank9', this)"><span class="opt-letter">(B)</span> <span class="opt-text">大約 log₂ n 次</span></div>
+    <div class="quiz-opt" data-correct="true" data-fb="find 是循序搜尋，不會利用資料已經排好；要用二元搜尋，得改呼叫 binary_search 或自己寫。" onclick="quizCheck('qBank9', this)"><span class="opt-letter">(A)</span> <span class="opt-text">n 次</span></div>
+    <div class="quiz-opt" data-correct="false" data-fb="find 不知道資料有序，不會自動改用二元搜尋。" onclick="quizCheck('qBank9', this)"><span class="opt-letter">(B)</span> <span class="opt-text">大約 log₂ n 次</span></div>
     <div class="quiz-opt" data-correct="false" data-fb="只有第一個元素就是 x 時才只比 1 次；x 不在或在最後時要比完全部。" onclick="quizCheck('qBank9', this)"><span class="opt-letter">(C)</span> <span class="opt-text">1 次</span></div>
     <div class="quiz-opt" data-correct="false" data-fb="大約 n / 2 次是找得到、而且目標在每個位置機率相同時的平均；最差情況要比 n 次。" onclick="quizCheck('qBank9', this)"><span class="opt-letter">(D)</span> <span class="opt-text">n / 2 次</span></div>
   </div>
@@ -3675,7 +3675,7 @@ function genBinarySearch(arr, target) {
   let cmp = 0;
   let first = 0, last = sorted.length - 1;
   const oi = sorted.map((_,i)=>i);
-  frames.push({arr:[...sorted], origIdx:oi, highlights:{}, pointers:{low:{idx:first,label:'first',cls:'low'},high:{idx:last,label:'last',cls:'high'}}, message:`對已排序陣列進行二分搜尋，目標 = ${target}`, stats:{cmp,low:first,high:last,mid:'—',result:'搜尋中...'}, pcLine:3});
+  frames.push({arr:[...sorted], origIdx:oi, highlights:{}, pointers:{low:{idx:first,label:'first',cls:'low'},high:{idx:last,label:'last',cls:'high'}}, message:`對已排序陣列進行二元搜尋，目標 = ${target}`, stats:{cmp,low:first,high:last,mid:'—',result:'搜尋中...'}, pcLine:3});
 
   while (first <= last) {
     const midpoint = Math.floor((first + last) / 2);
@@ -4194,7 +4194,7 @@ function initBinSearch() {
 function initHashing() {
   const M = 11;
   const wrap = $('hashTable');
-  const NAMES = {linear: '線性探查', plus3: '加 3 探查', quad: '平方探查', chain: '鏈結法'};
+  const NAMES = {linear: '線性探測', plus3: '加 3 探測', quad: '平方探測', chain: '鏈結法'};
   let strategy = 'linear';
   let table = new Array(M).fill(null);    // open addressing (linear, plus3, quad): number or null
   let chain = Array.from({length: M}, () => []); // for chaining: list of numbers per slot
@@ -4213,7 +4213,7 @@ function initHashing() {
   function nextHint(i) {
     if (strategy === 'plus3') return '往後跳 3 格';
     if (strategy === 'quad') return `改試 h + ${(i + 1) * (i + 1)}`;
-    return '線性探查下一個';
+    return '線性探測下一個';
   }
 
   function buildTable() {
@@ -4330,7 +4330,7 @@ function initHashing() {
       if (ep !== epoch) return;
       const distinct = new Set(probed).size;
       setStatus(distinct === M ? '表已滿，無法插入'
-        : `探查 ${M} 次只碰到 ${distinct} 個不同的 slot，都已被佔用，無法插入 ${val}`);
+        : `探測 ${M} 次只碰到 ${distinct} 個不同的 slot，都已被佔用，無法插入 ${val}`);
     } else {
       // chain
       opCount++;
@@ -4367,12 +4367,12 @@ function initHashing() {
           await animate([{msg: `✓ 在 slot ${p} 找到 ${val}！比較了 ${opCount} 次`, highlightSlot: p, highlightCls: 'found', probedSlots: probed.slice(0,-1)}], ep);
           return;
         }
-        if (!await animate([{msg: `slot ${p} = ${table[p]} ≠ ${val}，繼續探查`, highlightSlot: p, highlightCls: 'searching', probedSlots: [...probed]}], ep)) return;
+        if (!await animate([{msg: `slot ${p} = ${table[p]} ≠ ${val}，繼續探測`, highlightSlot: p, highlightCls: 'searching', probedSlots: [...probed]}], ep)) return;
       }
       if (ep !== epoch) return;
       const distinct = new Set(probed).size;
       setStatus(distinct === M ? `找不到 ${val}（已掃過整個表）`
-        : `找不到 ${val}（探查序列碰得到的 ${distinct} 個 slot 都看過了）`);
+        : `找不到 ${val}（探測序列碰得到的 ${distinct} 個 slot 都看過了）`);
     } else {
       const c = chain[h];
       for (let k = 0; k < c.length; k++) {
@@ -4707,7 +4707,7 @@ window.addEventListener('resize', () => {
 
 </script>
 <script>
-const FLASHCARDS = [{"front": "搜尋（Searching）", "back": "依照事先定義的條件或特徵，在一群資料中定位特定元素的動作。"}, {"front": "排序（Sorting）", "back": "把資料集內的元素依值排成特定次序（通常是遞增或遞減）的過程。"}, {"front": "循序搜尋（Sequential Search）", "back": "從串列開頭一個一個往後檢查，直到找到目標或走完整個串列為止的搜尋方式。"}, {"front": "二分搜尋（Binary Search）", "back": "在已排序的陣列上反覆把搜尋範圍砍半的演算法：拿中間元素跟目標比較，決定往左半或右半繼續找。"}, {"front": "分而治之（Divide and Conquer）", "back": "把問題拆成同類的較小子問題各自解決，再把子問題的答案組合成原問題答案的策略。"}, {"front": "雜湊（Hashing）", "back": "把鍵交給雜湊函數以選出表格索引的技術；不同鍵可能算出同一格，因此還需要碰撞解決策略。"}, {"front": "雜湊表（Hash Table）", "back": "以雜湊實作關聯式容器的資料結構：值由鍵透過雜湊函數對應到表中的槽位（slot），可以快速查詢。"}, {"front": "槽（Slot）", "back": "雜湊表中的一個位置，從 0 開始編號，可以存放一個元素；課程的實作用 -1 表示空槽。"}, {"front": "碰撞（Collision）", "back": "兩個不同的鍵經雜湊函數算出同一個表索引時發生的狀況。"}, {"front": "完美雜湊函數（Perfect Hash Function）", "back": "對輸入集合中每個鍵都算出獨一無二索引的雜湊函數，完全不會發生碰撞。"}, {"front": "餘數法（Remainder Method）", "back": "把鍵除以表格大小、取餘數當雜湊值的方法：h(key) = key % m。"}, {"front": "折疊法（Folding Method）", "back": "把鍵切成幾段、各段相加，再由總和導出雜湊值的技巧。"}, {"front": "平方取中法（Mid-square Method）", "back": "先把鍵平方，再取結果的中間幾位當雜湊值的技巧。"}, {"front": "碰撞解決（Collision Resolution）", "back": "處理「兩個鍵雜湊到同一格」的各種策略，例如鏈結法（chaining）與開放定址（open addressing）。"}, {"front": "開放定址（Open Addressing）", "back": "碰撞時依預定的探查序列在表內找下一個空槽的解決方法。"}, {"front": "線性探查（Linear Probing）", "back": "開放定址的一種：碰撞後逐格往下找可用的槽位。"}, {"front": "探查序列（Probe Sequence）", "back": "碰撞後依序嘗試的 slot 位置。線性探查是 h, h+1, h+2, …；加 3 探查是 h, h+3, h+6, …；平方探查是 h, h+1, h+4, h+9, …。探查序列要能走遍整張表，才不會有 slot 用不到。"}, {"front": "群聚（Clustering）", "back": "線性探查時，被佔用的 slot 連成一段；雜湊到這一段任何一格的元素都得走到段尾才找得到空位，又讓這一段再變長。"}, {"front": "重新雜湊／再探查（Rehashing）", "back": "本章的開放定址實作中，指碰撞後算出下一個候選槽位的探查步驟，例如 (oldHash + 1) % size。正式容器擴表時重新插入所有鍵則是另一種常見用法。"}, {"front": "平方探查（Quadratic Probing）", "back": "開放定址的一種：用二次函數（+1、+4、+9、…）決定下一個探查位置，比線性探查更能減少群聚（clustering）。"}, {"front": "鏈結法（Chaining）", "back": "雜湊表的碰撞解決技巧之一：每個表索引掛一條串列（鏈），雜湊到同一格的元素全部串在該鏈上。"}, {"front": "映射（Map）", "back": "儲存鍵值配對的資料結構，可以依鍵快速取回對應的值。"}, {"front": "負載因子（Load Factor）", "back": "衡量雜湊表有多滿的指標：已存元素個數除以總槽位數（λ = n / m）。"}, {"front": "氣泡排序（Bubble Sort）", "back": "反覆走訪串列、比較相鄰兩元素、順序錯了就交換的簡單排序法：每一輪把最大值「浮」到尾端。"}, {"front": "短路氣泡排序（Short Bubble）", "back": "氣泡排序的變形：某一輪完全沒有交換時，表示 list 已經排好，立即結束，不必跑完 n − 1 輪。"}, {"front": "選擇排序（Selection Sort）", "back": "就地比較排序法：每一輪在未排序前綴找最大值，再把它交換到尾端最後一個尚未就位的位置。"}, {"front": "插入排序（Insertion Sort）", "back": "一次拿一個新元素、插進前面已排序部分正確位置的簡單排序法，就像整理手上的撲克牌。"}, {"front": "希爾排序（Shell Sort）", "back": "先比較與交換相隔某個間距（gap）的元素、逐步縮小間距到 1 的排序法，可以看成插入排序的加速版。"}, {"front": "間距（Gap）", "back": "希爾排序中被互相比較與排序的元素之間相隔的距離。"}, {"front": "合併排序（Merge Sort）", "back": "分而治之的經典排序法：把未排序串列一路對半拆到剩單一元素，再反覆合併成已排序的串列。"}, {"front": "穩定排序（Stable Sort）", "back": "排序後值相等的元素仍維持原本相對順序的排序演算法性質。"}, {"front": "快速排序（Quick Sort）", "back": "分而治之的高效率排序法：選一個 pivot，把陣列分割成「不大於它」與「不小於它」兩塊，再分別遞迴處理。"}, {"front": "樞紐值（Pivot Value）", "back": "快速排序分割階段選定的基準值：其他元素依「比它小或比它大」被重新安排位置。"}, {"front": "分割點（Split Point）", "back": "pivot 在排序後陣列中落定的位置：左邊的元素都不大於它、右邊的元素都不小於它。"}, {"front": "分割程序（Partition Process）", "back": "快速排序的關鍵步驟：依元素與 pivot 的大小關係重新排列陣列。"}, {"front": "三數取中（Median of Three）", "back": "快速排序挑 pivot 的策略：取區段第一個、中間、最後一個元素三者的中位數，可以減輕已排序資料造成的不平衡，但不保證避開最差情況。"}];
+const FLASHCARDS = [{"front": "搜尋（Searching）", "back": "依照事先定義的條件或特徵，在一群資料中定位特定元素的動作。"}, {"front": "排序（Sorting）", "back": "把資料集內的元素依值排成特定次序（通常是遞增或遞減）的過程。"}, {"front": "循序搜尋（Sequential Search）", "back": "從串列開頭一個一個往後檢查，直到找到目標或走完整個串列為止的搜尋方式。"}, {"front": "二元搜尋（Binary Search）", "back": "在已排序的陣列上反覆把搜尋範圍砍半的演算法：拿中間元素跟目標比較，決定往左半或右半繼續找。"}, {"front": "分而治之（Divide and Conquer）", "back": "把問題拆成同類的較小子問題各自解決，再把子問題的答案組合成原問題答案的策略。"}, {"front": "雜湊（Hashing）", "back": "把鍵交給雜湊函數以選出表格索引的技術；不同鍵可能算出同一格，因此還需要碰撞解決策略。"}, {"front": "雜湊表（Hash Table）", "back": "以雜湊實作關聯式容器的資料結構：值由鍵透過雜湊函數對應到表中的槽位（slot），可以快速查詢。"}, {"front": "槽（Slot）", "back": "雜湊表中的一個位置，從 0 開始編號，可以存放一個元素；課程的實作用 -1 表示空槽。"}, {"front": "碰撞（Collision）", "back": "兩個不同的鍵經雜湊函數算出同一個表索引時發生的狀況。"}, {"front": "完美雜湊函數（Perfect Hash Function）", "back": "對輸入集合中每個鍵都算出獨一無二索引的雜湊函數，完全不會發生碰撞。"}, {"front": "餘數法（Remainder Method）", "back": "把鍵除以表格大小、取餘數當雜湊值的方法：h(key) = key % m。"}, {"front": "折疊法（Folding Method）", "back": "把鍵切成幾段、各段相加，再由總和導出雜湊值的技巧。"}, {"front": "平方取中法（Mid-square Method）", "back": "先把鍵平方，再取結果的中間幾位當雜湊值的技巧。"}, {"front": "碰撞解決（Collision Resolution）", "back": "處理「兩個鍵雜湊到同一格」的各種策略，例如鏈結法（chaining）與開放定址（open addressing）。"}, {"front": "開放定址（Open Addressing）", "back": "碰撞時依預定的探測序列在表內找下一個空槽的解決方法。"}, {"front": "線性探測（Linear Probing）", "back": "開放定址的一種：碰撞後逐格往下找可用的槽位。"}, {"front": "探測序列（Probe Sequence）", "back": "碰撞後依序嘗試的 slot 位置。線性探測是 h, h+1, h+2, …；加 3 探測是 h, h+3, h+6, …；平方探測是 h, h+1, h+4, h+9, …。探測序列要能走遍整張表，才不會有 slot 用不到。"}, {"front": "群聚（Clustering）", "back": "線性探測時，被佔用的 slot 連成一段；雜湊到這一段任何一格的元素都得走到段尾才找得到空位，又讓這一段再變長。"}, {"front": "重新雜湊／再探測（Rehashing）", "back": "本章的開放定址實作中，指碰撞後算出下一個候選槽位的探測步驟，例如 (oldHash + 1) % size。正式容器擴表時重新插入所有鍵則是另一種常見用法。"}, {"front": "平方探測（Quadratic Probing）", "back": "開放定址的一種：用二次函數（+1、+4、+9、…）決定下一個探測位置，比線性探測更能減少群聚（clustering）。"}, {"front": "鏈結法（Chaining）", "back": "雜湊表的碰撞解決技巧之一：每個表索引掛一條串列（鏈），雜湊到同一格的元素全部串在該鏈上。"}, {"front": "映射（Map）", "back": "儲存鍵值配對的資料結構，可以依鍵快速取回對應的值。"}, {"front": "負載因子（Load Factor）", "back": "衡量雜湊表有多滿的指標：已存元素個數除以總槽位數（λ = n / m）。"}, {"front": "氣泡排序（Bubble Sort）", "back": "反覆走訪串列、比較相鄰兩元素、順序錯了就交換的簡單排序法：每一輪把最大值「浮」到尾端。"}, {"front": "短路氣泡排序（Short Bubble）", "back": "氣泡排序的變形：某一輪完全沒有交換時，表示 list 已經排好，立即結束，不必跑完 n − 1 輪。"}, {"front": "選擇排序（Selection Sort）", "back": "就地比較排序法：每一輪在未排序前綴找最大值，再把它交換到尾端最後一個尚未就位的位置。"}, {"front": "插入排序（Insertion Sort）", "back": "一次拿一個新元素、插進前面已排序部分正確位置的簡單排序法，就像整理手上的撲克牌。"}, {"front": "希爾排序（Shell Sort）", "back": "先比較與交換相隔某個間距（gap）的元素、逐步縮小間距到 1 的排序法，可以看成插入排序的加速版。"}, {"front": "間距（Gap）", "back": "希爾排序中被互相比較與排序的元素之間相隔的距離。"}, {"front": "合併排序（Merge Sort）", "back": "分而治之的經典排序法：把未排序串列一路對半拆到剩單一元素，再反覆合併成已排序的串列。"}, {"front": "穩定排序（Stable Sort）", "back": "排序後值相等的元素仍維持原本相對順序的排序演算法性質。"}, {"front": "快速排序（Quick Sort）", "back": "分而治之的高效率排序法：選一個 pivot，把陣列分割成「不大於它」與「不小於它」兩塊，再分別遞迴處理。"}, {"front": "樞紐值（Pivot Value）", "back": "快速排序分割階段選定的基準值：其他元素依「比它小或比它大」被重新安排位置。"}, {"front": "分割點（Split Point）", "back": "pivot 在排序後陣列中落定的位置：左邊的元素都不大於它、右邊的元素都不小於它。"}, {"front": "分割程序（Partition Process）", "back": "快速排序的關鍵步驟：依元素與 pivot 的大小關係重新排列陣列。"}, {"front": "三數取中（Median of Three）", "back": "快速排序挑 pivot 的策略：取區段第一個、中間、最後一個元素三者的中位數，可以減輕已排序資料造成的不平衡，但不保證避開最差情況。"}];
 
 /* ===== Flashcards engine ===== */
 (function(){

@@ -4,7 +4,7 @@ tools/enrich/enrich_search.py."""
 
 LEGACY = {}
 
-LEGACY['prologue'] = r'''  <p>本章談兩件事：<strong>搜尋</strong>（searching）是從一堆資料中找出特定元素，<strong>排序</strong>（sorting）是把資料重新排成有序狀態。我們從最基本的「逐一比對」開始，再介紹其他演算法；分析時以「比較次數」為主；雜湊、插入排序與合併排序會另外標出探查、移動與寫回的次數。</p>
+LEGACY['prologue'] = r'''  <p>本章談兩件事：<strong>搜尋</strong>（searching）是從一堆資料中找出特定元素，<strong>排序</strong>（sorting）是把資料重新排成有序狀態。我們從最基本的「逐一比對」開始，再介紹其他演算法；分析時以「比較次數」為主；雜湊、插入排序與合併排序會另外標出探測、移動與寫回的次數。</p>
 {{slot:find}}
   <div class="info-box">
     <span class="info-label">分析的兩個約定</span>
@@ -86,7 +86,7 @@ LEGACY['seq-search'] = r'''  <p>把資料想像成一排櫃子，要找某個物
 
 {{slot:seq-ordered}}
 
-  <p>兩種版本的大 $O$ 都是 $O(n)$，有序版只是<strong>常數變小</strong>。要更快就得換演算法，也就是下一節的二分搜尋。</p>
+  <p>兩種版本的大 $O$ 都是 $O(n)$，有序版只是<strong>常數變小</strong>。要更快就得換演算法，也就是下一節的二元搜尋。</p>
 {{slot:seq-quiz}}
 '''
 
@@ -97,7 +97,7 @@ LEGACY['bin-search'] = r'''  <p>list <strong>已排序</strong>時，可以直�
     <div>
       <div class="viz-panel">
         <div class="algo-canvas" id="canvas-bin" style="height:380px;"><div class="bars-container"></div><div class="baseline"></div></div>
-        <div class="status-banner"><span class="status-icon">›</span><span class="status-text" id="binStatus">陣列已排序，按「開始」執行二分搜尋</span></div>
+        <div class="status-banner"><span class="status-icon">›</span><span class="status-text" id="binStatus">陣列已排序，按「開始」執行二元搜尋</span></div>
         <div class="input-row">
           <label>已排序陣列：</label>
           <input type="text" id="binArrInput" value="17, 20, 26, 31, 44, 54, 55, 65, 77, 93">
@@ -143,12 +143,12 @@ LEGACY['bin-search'] = r'''  <p>list <strong>已排序</strong>時，可以直�
   <div class="info-box green">
     <span class="info-label">為何是 log n？</span>
     每次比較讓搜尋範圍變成原本的一半。$n \to n/2 \to n/4 \to \cdots \to 1$，要做 $\log_2 n$ 次切割。<br>
-    <strong>實際算一下：</strong>$n=1{,}000{,}000$ 的 list，循序搜尋最多 $10^6$ 次比較，二分搜尋最多只要 $\lfloor \log_2 10^6 \rfloor + 1 = 20$ 次。
+    <strong>實際算一下：</strong>$n=1{,}000{,}000$ 的 list，循序搜尋最多 $10^6$ 次比較，二元搜尋最多只要 $\lfloor \log_2 10^6 \rfloor + 1 = 20$ 次。
   </div>
 
   <div class="info-box warm">
     <span class="info-label">陷阱</span>
-    二分搜尋的<strong>排序成本</strong>不能忽略。若 list 只搜尋一次，先 $O(n\log n)$ 排序再 $O(\log n)$ 搜尋，反而慢於直接 $O(n)$ 循序搜尋。<strong>多次搜尋同一份排序好的資料</strong>時，二分搜尋才划算。
+    二元搜尋的<strong>排序成本</strong>不能忽略。若 list 只搜尋一次，先 $O(n\log n)$ 排序再 $O(\log n)$ 搜尋，反而慢於直接 $O(n)$ 循序搜尋。<strong>多次搜尋同一份排序好的資料</strong>時，二元搜尋才划算。
   </div>
 
   <div class="info-box">
@@ -184,9 +184,9 @@ LEGACY['hashing'] = r'''  <p>有沒有可能讓搜尋變成 $O(1)$？只要我�
         </div>
         <div class="input-row">
           <label>策略：</label>
-          <button class="preset-btn active" data-strategy="linear">線性探查</button>
-          <button class="preset-btn" data-strategy="plus3">加 3 探查</button>
-          <button class="preset-btn" data-strategy="quad">平方探查</button>
+          <button class="preset-btn active" data-strategy="linear">線性探測</button>
+          <button class="preset-btn" data-strategy="plus3">加 3 探測</button>
+          <button class="preset-btn" data-strategy="quad">平方探測</button>
           <button class="preset-btn" data-strategy="chain">鏈結法</button>
           <button class="btn btn-reset" id="hashClear" style="margin-left:auto;">↺ 清空表</button>
         </div>
@@ -214,9 +214,9 @@ LEGACY['hashing'] = r'''  <p>有沒有可能讓搜尋變成 $O(1)$？只要我�
         <div class="ic-title">何謂碰撞 collision</div>
         <div style="font-size:.84rem;line-height:1.65;">
           兩個不同的 item 雜湊到<strong>同一個 slot</strong>就是碰撞。處理方法：<br>
-          <span class="pill pill-blue">線性探查</span> 往後找第一個空的<br>
-          <span class="pill pill-orange">加 3 探查</span> 每次跳 3 格<br>
-          <span class="pill pill-green">平方探查</span> 依序試 h+1、h+4、h+9…<br>
+          <span class="pill pill-blue">線性探測</span> 往後找第一個空的<br>
+          <span class="pill pill-orange">加 3 探測</span> 每次跳 3 格<br>
+          <span class="pill pill-green">平方探測</span> 依序試 h+1、h+4、h+9…<br>
           <span class="pill pill-purple">鏈結法</span> 在該 slot 接一條 list
         </div>
       </div>
@@ -271,13 +271,13 @@ LEGACY['hashing'] = r'''  <p>有沒有可能讓搜尋變成 $O(1)$？只要我�
   </div>
 
 {{slot:hash-functions}}
-  <h3 style="margin-top:1.5rem;">碰撞解決：除了線性探查還有什麼？</h3>
+  <h3 style="margin-top:1.5rem;">碰撞解決：除了線性探測還有什麼？</h3>
 {{slot:hash-probing}}
   <div class="info-box">
     <span class="info-label">固定跳格的 rehash：$\text{rehash}(\text{pos}) = (\text{pos} + \text{skip}) \bmod m$</span>
-    <strong>線性探查（linear probing）</strong>：skip = 1，每次往後找下一格。簡單，但容易群聚：被佔用的 slot 連成一段後，撞進這一段的 key 都得走到段尾。<br><br>
-    <strong>加 3 探查（plus-3）</strong>：skip = 3，跳格搜尋。跳的格數要讓探查走得遍整個表；$m = 11$ 是質數，每次跳 3 格可以走遍。<br><br>
-    <strong>平方探查（quadratic probing）</strong>：不套用上面的通式。第 $i$ 次試 $(h + i^2) \bmod m$，每次都從原始雜湊值 $h$ 起算，不是從上一格累加，所以依序是 $h, h+1, h+4, h+9, \ldots$。雜湊值不同的 key 不容易連成一串。<br><br>
+    <strong>線性探測（linear probing）</strong>：skip = 1，每次往後找下一格。簡單，但容易群聚：被佔用的 slot 連成一段後，撞進這一段的 key 都得走到段尾。<br><br>
+    <strong>加 3 探測（plus-3）</strong>：skip = 3，跳格搜尋。跳的格數要讓探測走得遍整個表；$m = 11$ 是質數，每次跳 3 格可以走遍。<br><br>
+    <strong>平方探測（quadratic probing）</strong>：不套用上面的通式。第 $i$ 次試 $(h + i^2) \bmod m$，每次都從原始雜湊值 $h$ 起算，不是從上一格累加，所以依序是 $h, h+1, h+4, h+9, \ldots$。雜湊值不同的 key 不容易連成一串。<br><br>
     <strong>鏈結法（chaining）</strong>：每個 slot 存一條 list（或其他 collection），所有 hash 到該 slot 的 item 都掛在同一條鏈上。$\lambda$ 可以超過 1。
   </div>
 {{slot:hash-exercise}}
@@ -308,8 +308,8 @@ LEGACY['hashing'] = r'''  <p>有沒有可能讓搜尋變成 $O(1)$？只要我�
 <span class="line">    vector&lt;<span class="kw">int</span>&gt; slots; <span class="com">// -1 保留為空槽</span></span>
 <span class="line">    vector&lt;string&gt; data;</span>
 <span class="line">};</span>
-<span class="line"><span class="com">// put 探查一圈仍無空位時 throw overflow_error</span></span></div>
-    <strong>重點：</strong>用兩個平行 vector（<code>slots</code>、<code>data</code>）分別存 key 和 value，索引位置必須對齊。<code>get</code> 時要走和 <code>put</code> 一樣的 rehash 路徑，並在<strong>繞回起點</strong>（<code>position == startSlot</code>）時結束搜尋，這表示整個探查鏈都沒有這個 key。
+<span class="line"><span class="com">// put 探測一圈仍無空位時 throw overflow_error</span></span></div>
+    <strong>重點：</strong>用兩個平行 vector（<code>slots</code>、<code>data</code>）分別存 key 和 value，索引位置必須對齊。<code>get</code> 時要走和 <code>put</code> 一樣的 rehash 路徑，並在<strong>繞回起點</strong>（<code>position == startSlot</code>）時結束搜尋，這表示整個探測鏈都沒有這個 key。
   </div>
 {{slot:hash-map}}
 
@@ -318,7 +318,7 @@ LEGACY['hashing'] = r'''  <p>有沒有可能讓搜尋變成 $O(1)$？只要我�
 
   <div class="info-box warm">
     <span class="info-label">小實驗</span>
-    試試<strong>用「線性探查」</strong>把 <code>54, 26, 93, 17, 77, 31, 44, 55, 20</code> 全部插入：你會發現 44、55、20 都會發生碰撞，被推到別的槽去。再切換到<strong>「鏈結法」</strong>清空、重做一次，會看到撞到的 item 直接掛在槽下面，不會佔走別人的位置。也可以換成<strong>「加 3 探查」</strong>或<strong>「平方探查」</strong>：同一組數，44、55、20 會落在不同的地方。
+    試試<strong>用「線性探測」</strong>把 <code>54, 26, 93, 17, 77, 31, 44, 55, 20</code> 全部插入：你會發現 44、55、20 都會發生碰撞，被推到別的槽去。再切換到<strong>「鏈結法」</strong>清空、重做一次，會看到撞到的 item 直接掛在槽下面，不會佔走別人的位置。也可以換成<strong>「加 3 探測」</strong>或<strong>「平方探測」</strong>：同一組數，44、55、20 會落在不同的地方。
   </div>
 
 '''
@@ -742,7 +742,7 @@ LEGACY['depends'] = r'''  <p>同樣的演算法換一種資料結構，效能可
         <td>遇到 a[pos] &gt; item 即停，鏈結串列也行</td>
       </tr>
       <tr style="background:#fef0e7;">
-        <td><strong>二分搜尋</strong></td>
+        <td><strong>二元搜尋</strong></td>
         <td>$O(1)$ 隨機存取 + 有序</td>
         <td class="best">✓ <strong>才有 $O(\log n)$</strong></td>
         <td>△ 可以，但總時間 $O(n)$</td>
@@ -805,10 +805,10 @@ LEGACY['depends'] = r'''  <p>同樣的演算法換一種資料結構，效能可
     <span class="pill" style="background:var(--accent);color:#fff;">✗</span> 演算法的核心動作做不到，必須換結構
   </p>
 
-  <h3>三個例子：二分搜尋、快速排序、合併排序</h3>
+  <h3>三個例子：二元搜尋、快速排序、合併排序</h3>
 
   <div class="info-box warm">
-    <span class="info-label">為何陣列才能保留二分搜尋的 $O(\log n)$ 時間？</span>
+    <span class="info-label">為何陣列才能保留二元搜尋的 $O(\log n)$ 時間？</span>
     Binary search 每次跳到 <code>midpoint = first + (last-first)/2</code>。<br>
     　・在 Array：用記憶體位址計算就能 $O(1)$ 取到 a[midpoint]<br>
     　・在 Linked List：要走到第 midpoint 個 node 必須<strong>從頭走 midpoint 步</strong>，每次比較都要 $O(n)$<br><br>
@@ -836,7 +836,7 @@ LEGACY['depends'] = r'''  <p>同樣的演算法換一種資料結構，效能可
     Hash table <strong>本身的底層</strong>就是一個固定大小（$m$）的 Array：
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.5rem;">
       <div style="background:#fff;padding:.7rem;border-radius:6px;border:1px solid var(--card-border);">
-        <strong style="color:var(--bar-default);">線性 / 平方探查</strong><br>
+        <strong style="color:var(--bar-default);">線性 / 平方探測</strong><br>
         <span style="font-family:'JetBrains Mono',monospace;font-size:.78rem;">純 Array of (key, value)；衝突時往別的 slot 找空位</span>
       </div>
       <div style="background:#fff;padding:.7rem;border-radius:6px;border:1px solid var(--card-border);">
@@ -856,7 +856,7 @@ LEGACY['depends'] = r'''  <p>同樣的演算法換一種資料結構，效能可
     <div class="ic-title">給定情境，該選哪種底層結構？</div>
     <div style="font-size:.88rem;line-height:1.85;">
       <strong>① 需要快速隨機存取 + 排序後重複搜尋？</strong><br>
-      &nbsp;&nbsp;→ <span class="pill pill-blue">Array</span> + 排序 $O(n\log n)$ 一次 + 二分搜尋 $O(\log n)$ 多次<br>
+      &nbsp;&nbsp;→ <span class="pill pill-blue">Array</span> + 排序 $O(n\log n)$ 一次 + 二元搜尋 $O(\log n)$ 多次<br>
       <br>
       <strong>② 大量「鍵值對」key-value 查詢？</strong><br>
       &nbsp;&nbsp;→ <span class="pill pill-purple">Hash Table</span>（底層 Array），平均 $O(1)$ 查詢<br>
@@ -865,7 +865,7 @@ LEGACY['depends'] = r'''  <p>同樣的演算法換一種資料結構，效能可
       &nbsp;&nbsp;→ <span class="pill pill-orange">Linked List</span>，必要時排序選 merge sort（$O(1)$ 額外空間版本）<br>
       <br>
       <strong>④ 資料天然有序、僅追加（如 log）？</strong><br>
-      &nbsp;&nbsp;→ 順序儲存（Array 或 file stream），搜尋用循序或二分皆可
+      &nbsp;&nbsp;→ 順序儲存（Array 或 file stream），搜尋用循序或二元搜尋皆可
     </div>
   </div>
 
@@ -888,7 +888,7 @@ LEGACY['reference'] = r'''
     <tbody>
       <tr><td>循序搜尋</td><td>$O(1)$</td><td>$O(n)$</td><td class="worst">$O(n)$</td><td>無</td><td>$O(1)$</td></tr>
       <tr><td>循序搜尋 (有序)</td><td>$O(1)$</td><td>$O(n/2)$</td><td>$O(n)$</td><td>已排序</td><td>$O(1)$</td></tr>
-      <tr><td>二分搜尋</td><td class="best">$O(1)$</td><td class="best">$O(\log n)$</td><td class="best">$O(\log n)$</td><td>已排序</td><td>$O(1)$</td></tr>
+      <tr><td>二元搜尋</td><td class="best">$O(1)$</td><td class="best">$O(\log n)$</td><td class="best">$O(\log n)$</td><td>已排序</td><td>$O(1)$</td></tr>
       <tr><td>雜湊 (理想)</td><td class="best">$O(1)$</td><td class="best">$O(1)$</td><td class="worst">$O(n)$</td><td>有 hash 函數</td><td>$O(m)$</td></tr>
     </tbody>
   </table></div>
@@ -916,7 +916,7 @@ LEGACY['reference'] = r'''
       <tr><td>需要穩定且效能保證</td><td>合併排序</td><td>始終 $O(n\log n)$、穩定</td></tr>
       <tr><td>記憶體有限</td><td>希爾 / 快速排序</td><td>就地排序</td></tr>
       <tr><td>一般用途、不需要穩定</td><td>快速排序（含中位數策略）或 <code>std::sort</code></td><td>平均 $O(n\log n)$、常數小；自己寫的 quicksort 最差仍是 $O(n^2)$</td></tr>
-      <tr><td>大量搜尋同份資料</td><td>排序後二分搜尋 / 雜湊表</td><td>建立成本攤提</td></tr>
+      <tr><td>大量搜尋同份資料</td><td>排序後二元搜尋 / 雜湊表</td><td>建立成本攤提</td></tr>
       <tr><td>需要 $O(1)$ 平均搜尋</td><td>雜湊表</td><td>用空間換時間</td></tr>
     </tbody>
   </table></div>
@@ -936,7 +936,7 @@ LEGACY['reference'] = r'''
   </div>
 '''
 
-LEGACY['supplement'] = r'''  <p>這一節把兩個容易卡住的地方一步一步追蹤一次：（A）平方探查把 44、55、20 放進表裡時，為什麼會落在那些位置；（B）Map ADT 的 <code>put()</code> 會遇到的 4 種情況、每種情況什麼時候會發生，以及哪一種才是真正的 collision。</p>
+LEGACY['supplement'] = r'''  <p>這一節把兩個容易卡住的地方一步一步追蹤一次：（A）平方探測把 44、55、20 放進表裡時，為什麼會落在那些位置；（B）Map ADT 的 <code>put()</code> 會遇到的 4 種情況、每種情況什麼時候會發生，以及哪一種才是真正的 collision。</p>
 
   <!-- ============= PART A : quadratic probing trace ============= -->
   <h3 id="sup-quadratic" style="margin-top:1.5rem;">A. Quadratic probing 全程追蹤（m = 11）</h3>
@@ -1009,19 +1009,19 @@ val : 77   44   20   55   26   93   17    .    .   31    54</pre>
     <span class="info-label">先講清楚：什麼是 collision、什麼不是？</span>
     <strong style="display:block;font-size:1.05em;color:var(--accent);">Collision 的判準是「<u>hash 值</u>相同」，不是「key 相同」。</strong>
     <p style="margin-top:.5rem;">正式定義：<strong>兩個<u>不同的 item</u> 經過 <code>hashFunction</code> 後得到<u>同一個 hash 值</u></strong>（也就是 <code>hash(k₁) == hash(k₂)</code>，因此被映射到同一個 slot），這才叫 collision。判 collision 看的是「hash 值」這個運算結果，不是「key 本身」。</p>
-    <p>同一個 key 重複 <code>put</code>（如 <code>h.put(77, "bird")</code> 然後 <code>h.put(77, "eagle")</code>）：hash 值當然會相同，<strong>但兩次塞的是同一個 item</strong>，只是更新同一個 entry，<strong>這不是 collision，也不會新增 entry</strong>。不過如果 77 當初因為碰撞被推到別格，<code>put</code> 仍然要沿著原本的探查路線找到它。collision 必須是「兩個不同 item 撞到同一格」。</p>
+    <p>同一個 key 重複 <code>put</code>（如 <code>h.put(77, "bird")</code> 然後 <code>h.put(77, "eagle")</code>）：hash 值當然會相同，<strong>但兩次塞的是同一個 item</strong>，只是更新同一個 entry，<strong>這不是 collision，也不會新增 entry</strong>。不過如果 77 當初因為碰撞被推到別格，<code>put</code> 仍然要沿著原本的探測路線找到它。collision 必須是「兩個不同 item 撞到同一格」。</p>
     <div class="table-scroll" tabindex="0" aria-label="比較表，可左右捲動"><table class="cmp-table" style="margin-top:.8rem;">
       <thead><tr><th>狀況</th><th>兩個 item 的 hash 值</th><th>是同一個 key 嗎？</th><th>這算 collision 嗎？</th><th><code>put</code> 要做的事</th></tr></thead>
       <tbody>
         <tr><td>狀況一</td><td>相同（必然）</td><td>是（同 key 重複 put）</td><td><span class="pill pill-green">不是</span></td><td>直接覆寫舊值（字典「同 key 重新指定值」的語意）</td></tr>
-        <tr><td>狀況二</td><td><strong>相同</strong>（hash 撞到了）</td><td><strong>否</strong>（不同 key）</td><td><span class="pill pill-orange">是</span></td><td>啟動 rehash 探查，找下一個位置</td></tr>
-        <tr><td>狀況三</td><td>不同</td><td>否</td><td><span class="pill pill-green">不是</span></td><td>彼此不算碰撞；但開放定址下，前一個 key 可能佔掉後一個 key 的雜湊位置，後者仍要探查</td></tr>
+        <tr><td>狀況二</td><td><strong>相同</strong>（hash 撞到了）</td><td><strong>否</strong>（不同 key）</td><td><span class="pill pill-orange">是</span></td><td>啟動 rehash 探測，找下一個位置</td></tr>
+        <tr><td>狀況三</td><td>不同</td><td>否</td><td><span class="pill pill-green">不是</span></td><td>彼此不算碰撞；但開放定址下，前一個 key 可能佔掉後一個 key 的雜湊位置，後者仍要探測</td></tr>
       </tbody>
     </table></div>
-    <p style="margin-top:.5rem;font-size:.92em;">狀況一、二在程式裡都會遇到「<code>slots[hash]</code> 已經有東西」，但只有狀況二是真正的 collision：被佔的 slot 裡是另一個 key，而且它和要放入的 key 雜湊值相同。程式裡只看到「slot 裡的 key 不同」時，只能知道要繼續探查，不能斷定兩者雜湊值相同，因為那個 key 可能是被探查推過來的。</p>
+    <p style="margin-top:.5rem;font-size:.92em;">狀況一、二在程式裡都會遇到「<code>slots[hash]</code> 已經有東西」，但只有狀況二是真正的 collision：被佔的 slot 裡是另一個 key，而且它和要放入的 key 雜湊值相同。程式裡只看到「slot 裡的 key 不同」時，只能知道要繼續探測，不能斷定兩者雜湊值相同，因為那個 key 可能是被探測推過來的。</p>
   </div>
 
-  <h4 style="margin-top:1.2rem;color:var(--accent2);font-family:'Noto Serif TC',serif;">課程強化版本的 <code>put()</code>：探查一圈就停</h4>
+  <h4 style="margin-top:1.2rem;color:var(--accent2);font-family:'Noto Serif TC',serif;">課程強化版本的 <code>put()</code>：探測一圈就停</h4>
   <div class="pseudo-code">
 <span class="line"><span class="kw">void</span> <span class="fn">put</span>(<span class="kw">int</span> key, string value) {</span>
 <span class="line">    <span class="kw">int</span> start = <span class="fn">hashFunction</span>(key);</span>
@@ -1037,14 +1037,14 @@ val : 77   44   20   55   26   93   17    .    .   31    54</pre>
 <span class="line">    } <span class="kw">while</span> (position != start);</span>
 <span class="line">    <span class="kw">throw</span> overflow_error(<span class="str">"hash table is full"</span>);</span>
 <span class="line">}</span></div>
-  <p style="font-size:.9rem;color:var(--muted);">教科書的基本版若只寫「找到空槽或同 key 才停」，滿表時會無限繞圈。課程 header 用起點作哨兵：完整探查一圈後明確丟出 <code>overflow_error</code>。</p>
+  <p style="font-size:.9rem;color:var(--muted);">教科書的基本版若只寫「找到空槽或同 key 才停」，滿表時會無限繞圈。課程 header 用起點作哨兵：完整探測一圈後明確丟出 <code>overflow_error</code>。</p>
 
-  <h4 style="margin-top:1.2rem;color:var(--accent2);font-family:'Noto Serif TC',serif;">把 4 種情況按「碰撞 / 探查」分類</h4>
+  <h4 style="margin-top:1.2rem;color:var(--accent2);font-family:'Noto Serif TC',serif;">把 4 種情況按「碰撞 / 探測」分類</h4>
   <div class="table-scroll" tabindex="0" aria-label="比較表，可左右捲動"><table class="cmp-table">
-    <thead><tr><th></th><th>hash 第一次命中（無探查）</th><th>rehash 探查之後</th></tr></thead>
+    <thead><tr><th></th><th>hash 第一次命中（無探測）</th><th>rehash 探測之後</th></tr></thead>
     <tbody>
-      <tr><td><strong>新增 entry</strong>（slot 是空的）</td><td>① 起始槽直接插入</td><td>③ 探查後遇空槽<br><span style="color:var(--accent3);font-weight:700;">↑ 真正在「處理 collision」的路徑</span></td></tr>
-      <tr><td><strong>覆寫已有同 key</strong>（不是 collision）</td><td>② 起始槽直接更新</td><td>④ 探查後遇同 key<br><span style="color:var(--muted);">沿探查路徑找回既有 key</span></td></tr>
+      <tr><td><strong>新增 entry</strong>（slot 是空的）</td><td>① 起始槽直接插入</td><td>③ 探測後遇空槽<br><span style="color:var(--accent3);font-weight:700;">↑ 真正在「處理 collision」的路徑</span></td></tr>
+      <tr><td><strong>覆寫已有同 key</strong>（不是 collision）</td><td>② 起始槽直接更新</td><td>④ 探測後遇同 key<br><span style="color:var(--muted);">沿探測路徑找回既有 key</span></td></tr>
     </tbody>
   </table></div>
 
@@ -1054,10 +1054,10 @@ val : 77   44   20   55   26   93   17    .    .   31    54</pre>
   <div class="table-scroll" tabindex="0" aria-label="比較表，可左右捲動"><table class="cmp-table">
     <thead><tr><th>步驟</th><th>操作</th><th>hash</th><th>slots[hash]</th><th>屬於哪種情況</th><th>是 collision 嗎？</th><th>為何</th></tr></thead>
     <tbody>
-      <tr><td>1</td><td><code>h.put(77, "bird")</code></td><td>0</td><td><code>-1</code></td><td><strong>① 起始槽直接插入</strong></td><td>—</td><td style="text-align:left;font-family:'Noto Sans TC',sans-serif;">slot 0 空，直接寫入，不必探查</td></tr>
+      <tr><td>1</td><td><code>h.put(77, "bird")</code></td><td>0</td><td><code>-1</code></td><td><strong>① 起始槽直接插入</strong></td><td>—</td><td style="text-align:left;font-family:'Noto Sans TC',sans-serif;">slot 0 空，直接寫入，不必探測</td></tr>
       <tr><td>2</td><td><code>h.put(77, "eagle")</code></td><td>0</td><td><code>77</code></td><td><strong>② 起始槽直接更新</strong></td><td><span class="pill pill-green">否</span></td><td style="text-align:left;font-family:'Noto Sans TC',sans-serif;">slot 0 已有的 key 就是 77，屬於同 key 重新指定值，直接覆寫，<strong>不啟動 rehash</strong></td></tr>
-      <tr><td>3</td><td><code>h.put(44, "goat")</code></td><td>0</td><td><code>77</code> (≠ 44)</td><td><strong>③ 探查後遇空槽</strong></td><td><span class="pill pill-orange">是</span></td><td style="text-align:left;font-family:'Noto Sans TC',sans-serif;">44 和 77 hash 值都是 0（不同 key、相同 hash） → collision → 探查到 slot 1 的空槽後插入</td></tr>
-      <tr><td>4</td><td><code>h.put(44, "lamb")</code></td><td>0</td><td><code>77</code> (≠ 44)</td><td><strong>④ 探查後遇同 key</strong></td><td><span class="pill pill-green">不是新的 collision</span></td><td style="text-align:left;font-family:'Noto Sans TC',sans-serif;">44 真正存於 slot 1；沿既有碰撞探查鏈找到同 key 後覆寫 value</td></tr>
+      <tr><td>3</td><td><code>h.put(44, "goat")</code></td><td>0</td><td><code>77</code> (≠ 44)</td><td><strong>③ 探測後遇空槽</strong></td><td><span class="pill pill-orange">是</span></td><td style="text-align:left;font-family:'Noto Sans TC',sans-serif;">44 和 77 hash 值都是 0（不同 key、相同 hash） → collision → 探測到 slot 1 的空槽後插入</td></tr>
+      <tr><td>4</td><td><code>h.put(44, "lamb")</code></td><td>0</td><td><code>77</code> (≠ 44)</td><td><strong>④ 探測後遇同 key</strong></td><td><span class="pill pill-green">不是新的 collision</span></td><td style="text-align:left;font-family:'Noto Sans TC',sans-serif;">44 真正存於 slot 1；沿既有碰撞探測鏈找到同 key 後覆寫 value</td></tr>
     </tbody>
   </table></div>
 
@@ -1088,7 +1088,7 @@ step 4 (④ h.put(44, "lamb")):   ← 不是 collision，沿著 rehash 路徑找
   </div>
 
   <div class="info-box">
-    <span class="info-label">每個探查位置都要檢查哪兩件事？</span>
+    <span class="info-label">每個探測位置都要檢查哪兩件事？</span>
     每到一格都依序判斷：
     <ul style="margin:.4rem 0 .4rem 1.4rem;line-height:1.8;">
       <li>撞到 <code>-1</code>（空槽）停 → 屬於情況 ③（新插入）</li>

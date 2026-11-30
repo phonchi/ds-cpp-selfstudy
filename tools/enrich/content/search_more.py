@@ -23,7 +23,7 @@ def why_block():
     ])
     why = d.ul([
         '<strong>已排序的 vector 找最小值</strong>：最小的就在索引 0，看一格就好，$O(1)$。',
-        '<strong>已排序的 vector 列出 $[a, b]$ 之間的值</strong>：先用二分搜尋找到第一個不小於 $a$ 的位置（標準函式庫的 <code>lower_bound</code> 就是做這件事），最多比 $\\lfloor \\log_2 n \\rfloor + 1$ 次。'
+        '<strong>已排序的 vector 列出 $[a, b]$ 之間的值</strong>：先用二元搜尋找到第一個不小於 $a$ 的位置（標準函式庫的 <code>lower_bound</code> 就是做這件事），最多比 $\\lfloor \\log_2 n \\rfloor + 1$ 次。'
         '接著從那裡往後一個一個看：看到的值不大於 $b$ 就印出來，這種情況剛好發生 $k$ 次；第一次看到大於 $b$ 的值就停，最多再多看 1 個。'
         '總共最多 $(\\lfloor \\log_2 n \\rfloor + 1) + (k + 1)$ 次比較，也就是 $O(\\log n + k)$。答案本身有 $k$ 筆，任何方法至少都要花 $k$ 步把它們列出來，所以 $k$ 這一項省不掉。',
         '<strong>平衡的二元搜尋樹</strong>：樹高約 $\\log_2 n$。找最小值是從根一路往左走到底，$O(\\log n)$。列出範圍時，從根往下找 $a$ 與 $b$ 的兩條路徑，每條最多經過樹高那麼多個節點；'
@@ -35,7 +35,7 @@ def why_block():
                  + full + '<h4>這些次數怎麼來的</h4>' + why +
                  '<p>第 9 章會正式介紹二元搜尋樹（Binary Search Tree，BST）與堆積（heap）。要選哪一種存法，看最常做的是哪一種操作。</p>')
     return f'''<h3>為什麼搜尋與排序放在資料結構課</h3>
-<p>同樣是「找一個值」，資料怎麼存，決定了要花多少功夫。資料隨便放，只能一個一個比；資料排好序，每次比較可以排除一半；用雜湊表存，可以直接算出該去哪一格找。本章依序介紹這三種搜尋，再介紹排序：排序讓二分搜尋成為可能，也是練習分析比較次數、最佳與最差情況的好題材。</p>
+<p>同樣是「找一個值」，資料怎麼存，決定了要花多少功夫。資料隨便放，只能一個一個比；資料排好序，每次比較可以排除一半；用雜湊表存，可以直接算出該去哪一格找。本章依序介紹這三種搜尋，再介紹排序：排序讓二元搜尋成為可能，也是練習分析比較次數、最佳與最差情況的好題材。</p>
 {d.fold('不同存法擅長的操作', fold_body, did='srch-ops')}
 '''
 
@@ -47,8 +47,8 @@ def stl_note():
             '<strong>函式物件</strong>（例如 <code>greater&lt;int&gt;()</code>）讓演算法換一種比較規則，例如 <code>sort</code> 預設由小到大，傳入 <code>greater&lt;int&gt;()</code> 就改成由大到小。</p>'
             + d.table(['寫法', '做法', '需要的條件', '比較次數'], [
                 ['<code>find(first, last, x)</code>', '循序搜尋', '無', '$O(n)$'],
-                ['<code>binary_search(first, last, x)</code>', '二分搜尋，回傳 <code>bool</code>', '範圍已排序', '$O(\\log n)$'],
-                ['<code>lower_bound(first, last, x)</code>', '二分搜尋，回傳第一個不小於 <code>x</code> 的位置', '範圍已排序', '$O(\\log n)$'],
+                ['<code>binary_search(first, last, x)</code>', '二元搜尋，回傳 <code>bool</code>', '範圍已排序', '$O(\\log n)$'],
+                ['<code>lower_bound(first, last, x)</code>', '二元搜尋，回傳第一個不小於 <code>x</code> 的位置', '範圍已排序', '$O(\\log n)$'],
                 ['<code>set&lt;int&gt;::find(x)</code>', '沿著平衡搜尋樹往下找', '用 <code>set</code> 存', '$O(\\log n)$'],
                 ['<code>unordered_set&lt;int&gt;::count(x)</code>', '雜湊', '用 <code>unordered_set</code> 存', '平均 $O(1)$'],
             ])
@@ -56,7 +56,7 @@ def stl_note():
                      note='同一份已排序的資料：<code>find</code> 找到 54；<code>binary_search</code> 判斷 50 不在；'
                           '<code>lower_bound</code> 指向第一個不小於 50 的 54，索引 5；<code>set</code> 找到 44；<code>unordered_set</code> 裡 65 出現 1 次。'))
     return ('<p><code>std::find</code> 是標準模板庫（Standard Template Library，STL）裡的演算法。它只要求能一格一格往後走，所以各種容器都能用；'
-            '代價是它不會利用資料的順序，就算 vector 已經排好，<code>find</code> 仍然從頭比到尾。要利用順序，就得改用下一節的二分搜尋。</p>\n'
+            '代價是它不會利用資料的順序，就算 vector 已經排好，<code>find</code> 仍然從頭比到尾。要利用順序，就得改用下一節的二元搜尋。</p>\n'
             + d.fold('標準函式庫裡的其他搜尋工具', body) + '\n')
 
 
@@ -103,7 +103,7 @@ def hash_design():
 
 
 PROBE_TOOL = '''<div class="pc-tool" id="pcTool">
-  <div class="pc-title">探查週期：從 slot 0 出發，每次跳 skip 格</div>
+  <div class="pc-title">探測週期：從 slot 0 出發，每次跳 skip 格</div>
   <div class="input-row"><label>表的大小 m：</label>
     <button class="preset-btn" data-pc-m="10">10</button>
     <button class="preset-btn" data-pc-m="11">11</button>
@@ -136,7 +136,7 @@ PROBE_TOOL = '''<div class="pc-tool" id="pcTool">
       cell.innerHTML = '<span class="pc-idx">' + i + '</span><span class="pc-ord">' + (k >= 0 ? '第 ' + (k + 1) + ' 次' : '走不到') + '</span>';
       slots.appendChild(cell);
     }
-    document.getElementById('pcSeq').textContent = '探查順序：' + seq.join(' → ') + ' → 回到 0';
+    document.getElementById('pcSeq').textContent = '探測順序：' + seq.join(' → ') + ' → 回到 0';
     document.getElementById('pcStat').textContent = 'gcd(' + s + ', ' + m + ') = ' + g + '，走得到 ' + (m / g) + ' / ' + m + ' 格'
       + (g === 1 ? '：整張表都走得到。' : '：有 ' + (m - m / g) + ' 格永遠試不到。');
   }
@@ -156,53 +156,53 @@ PROBE_TOOL = '''<div class="pc-tool" id="pcTool">
 
 def gcd_block():
     d = _h()
-    prog = d.card('印出幾組 m 與 skip 的探查週期', RUN['probe_cycle'], kind='run', stdout=OUT['probe_cycle'], show_out=True,
+    prog = d.card('印出幾組 m 與 skip 的探測週期', RUN['probe_cycle'], kind='run', stdout=OUT['probe_cycle'], show_out=True,
                   note='<code>gcd</code> 在 <code>&lt;numeric&gt;</code>（C++17）。m = 12、skip = 3 只走 4 格；m = 10、skip = 3 雖然 10 不是質數，仍然走得遍。')
     body = f'''<p>上式的 size 就是表的大小 $m$。從某一格出發、每次跳 $s$ 格（$s$ 就是 skip），會走過幾格？設 $g$ 是 $s$ 與 $m$ 的最大公因數（greatest common divisor，gcd）。從 0 出發時，每一步的位置都是 $g$ 的倍數，因為 $s$ 與 $m$ 都是 $g$ 的倍數，取餘數之後還是；0 到 $m - 1$ 之間 $g$ 的倍數只有 $\\dfrac{{m}}{{g}}$ 個。它們也全部走得到：寫成 $s = gs'$、$m = gm'$，這時 $s'$ 與 $m'$ 互質。從 0 出發走 $t$ 步回到 0，表示 $m$ 整除 $ts$，也就是 $m'$ 整除 $ts'$；因為 $s'$ 與 $m'$ 互質，只能是 $m'$ 整除 $t$。所以最少要走 $m' = \\dfrac{{m}}{{g}}$ 步才回到起點，而且這之前不會走到重複的格子（重複就表示更早回到同一格），$\\dfrac{{m}}{{g}}$ 步剛好走過那 $\\dfrac{{m}}{{g}}$ 個 $g$ 的倍數。所以答案是 $\\dfrac{{m}}{{\\gcd(s, m)}}$ 格，接著回到起點重複；真正的條件是 <strong>$s$ 和 $m$ 互質</strong>，也就是 $\\gcd(s, m) = 1$。按下面的按鈕換幾組數字試試：</p>
 {PROBE_TOOL}
-<p>講義建議表的大小用質數，理由就在這裡：$m$ 是質數時，1 到 $m - 1$ 的任何跳格數都和 $m$ 互質，怎麼跳都走得遍。質數不是必要條件：$m = 10$、$s = 3$ 也互質，一樣走得遍；線性探查每次只跳 1 格，任何大小都沒問題。</p>
+<p>講義建議表的大小用質數，理由就在這裡：$m$ 是質數時，1 到 $m - 1$ 的任何跳格數都和 $m$ 互質，怎麼跳都走得遍。質數不是必要條件：$m = 10$、$s = 3$ 也互質，一樣走得遍；線性探測每次只跳 1 格，任何大小都沒問題。</p>
 <p>至於餘數法本身，取質數只是經驗法則。兩個 key 碰撞的條件是 $k_1 \\bmod m = k_2 \\bmod m$，也就是 $m$ 整除 $k_1 - k_2$；不論 $m$ 是不是質數，這個條件都可能成立，質數不能保證不碰撞。key 都是 10 的倍數（10, 20, 30, …）時，$m = 10$ 讓它們全擠在 slot 0，$m = 11$ 就分散開來；反過來，11, 22, 33, 44 對 $m = 11$ 全部碰撞，對 $m = 10$ 卻分別落在 1、2、3、4。選質數只是降低「key 的規律剛好和 $m$ 有公因數」的機會。</p>
 {prog}
 {d.quiz('probe-cycle')}
 {d.quiz('prime')}
 '''
-    return f'''<p>碰撞後另找一個 slot 的過程統稱為<strong>重新雜湊</strong>（rehashing）。線性探查的重新雜湊函數是</p>
+    return f'''<p>碰撞後另找一個 slot 的過程統稱為<strong>重新雜湊</strong>（rehashing）。線性探測的重新雜湊函數是</p>
 <p>$$\\text{{rehash}}(pos) = (pos + skip) \\bmod size$$</p>
 <p>跳的格數必須讓表中每個 slot 最後都會被拜訪到，否則有一部分的表用不到；所以表的大小通常建議用<strong>質數</strong>。例如表有 12 格、每次跳 3 格，從 slot 0 出發只會試 0、3、6、9，其他 8 格永遠用不到；表改成 11 格，同樣每次跳 3 格就能走遍全部 11 格。</p>
-{d.fold('為什麼質數走得遍：gcd 條件與探查週期', body)}
+{d.fold('為什麼質數走得遍：gcd 條件與探測週期', body)}
 '''
 
 
 def plus3_note():
     d = _h()
-    body = ('<p>沿著「每次加 3」的順序把 slot 重新排一排：0, 3, 6, 9, 1, 4, 7, 10, 2, 5, 8。在這個新順序裡，加 3 探查就是「往下一格」，'
-            '和線性探查一模一樣。線性探查會連成一串的情形，加 3 探查一樣會發生，只是這一串在原本的表上看起來是分散的。</p>')
+    body = ('<p>沿著「每次加 3」的順序把 slot 重新排一排：0, 3, 6, 9, 1, 4, 7, 10, 2, 5, 8。在這個新順序裡，加 3 探測就是「往下一格」，'
+            '和線性探測一模一樣。線性探測會連成一串的情形，加 3 探測一樣會發生，只是這一串在原本的表上看起來是分散的。</p>')
     return ('<p>跳格讓碰撞的元素在表裡的位置比較分散，但沒有根本解決群聚：每個 key 走的都是同一套「每次加 3」的路線，'
             '沿著這條路線，被佔用的 slot 一樣會連成一串，後來的 key 一樣要走過整串。</p>\n'
-            + d.fold('為什麼加 3 探查仍然會群聚', body) + '\n')
+            + d.fold('為什麼加 3 探測仍然會群聚', body) + '\n')
 
 
 def quad_note():
     d = _h()
-    body = f'''<p><strong>雜湊值相同的 key 仍然走同一條路線</strong>：44 和 55 都從 0 出發，都依序試 1、4、9……，這稱為次要群聚（secondary clustering）；前面線性探查的群聚則稱為主要群聚（primary clustering）。</p>
-<p><strong>平方探查不一定走得遍整張表</strong>：表有 11 格、從 slot 2 出發，依序試 2, 3, 6, 0, 7, 5，接著 5, 7, 0, 6, 3 重複，11 格裡只碰得到 6 格。下面推導一般的情形。</p>
-<p>設 $m$ 是奇質數，第 $i$ 次探查的位置是 $(h + i^2) \\bmod m$。起點 $h$ 對每一次都一樣，所以兩次探查落在同一格，等於 $i^2 \\equiv j^2 \\pmod m$，也就是 $m$ 整除 $i^2 - j^2 = (i - j)(i + j)$。</p>
+    body = f'''<p><strong>雜湊值相同的 key 仍然走同一條路線</strong>：44 和 55 都從 0 出發，都依序試 1、4、9……，這稱為次要群聚（secondary clustering）；前面線性探測的群聚則稱為主要群聚（primary clustering）。</p>
+<p><strong>平方探測不一定走得遍整張表</strong>：表有 11 格、從 slot 2 出發，依序試 2, 3, 6, 0, 7, 5，接著 5, 7, 0, 6, 3 重複，11 格裡只碰得到 6 格。下面推導一般的情形。</p>
+<p>設 $m$ 是奇質數，第 $i$ 次探測的位置是 $(h + i^2) \\bmod m$。起點 $h$ 對每一次都一樣，所以兩次探測落在同一格，等於 $i^2 \\equiv j^2 \\pmod m$，也就是 $m$ 整除 $i^2 - j^2 = (i - j)(i + j)$。</p>
 <p>質數整除一個乘積，就一定整除其中一個因數，所以 $m \\mid (i - j)$ 或 $m \\mid (i + j)$。只看 $0 \\le i, j \\le m - 1$ 的情形：前者表示 $i = j$；後者表示 $i + j = m$，或 $i = j = 0$。所以第 $i$ 次和第 $m - i$ 次落在同一格，其他任兩次都落在不同的格子。</p>
-<p>因此 $i = 0, 1, \\ldots, \\frac{{m-1}}{{2}}$ 這 $\\frac{{m+1}}{{2}}$ 次探查各落在不同的格子；$i = \\frac{{m+1}}{{2}}, \\ldots, m - 1$ 分別和第 $m - i$ 次同一格，只是把前半段倒著再走一遍。$i \\ge m$ 時，$i^2 \\bmod m$ 和 $(i \\bmod m)^2 \\bmod m$ 相同，也不會出現新位置。所以一個 key 最多碰到 $\\frac{{m+1}}{{2}}$ 個不同的 slot。$m = 11$ 時是 6 個：$i = 0$ 到 5 的 $i^2 \\bmod 11$ 依序是 0, 1, 4, 9, 5, 3。</p>
+<p>因此 $i = 0, 1, \\ldots, \\frac{{m-1}}{{2}}$ 這 $\\frac{{m+1}}{{2}}$ 次探測各落在不同的格子；$i = \\frac{{m+1}}{{2}}, \\ldots, m - 1$ 分別和第 $m - i$ 次同一格，只是把前半段倒著再走一遍。$i \\ge m$ 時，$i^2 \\bmod m$ 和 $(i \\bmod m)^2 \\bmod m$ 相同，也不會出現新位置。所以一個 key 最多碰到 $\\frac{{m+1}}{{2}}$ 個不同的 slot。$m = 11$ 時是 6 個：$i = 0$ 到 5 的 $i^2 \\bmod 11$ 依序是 0, 1, 4, 9, 5, 3。</p>
 <p>反過來，插入前表裡最多只放了 $\\frac{{m-1}}{{2}}$ 個元素（負載因子不到一半）時，這 $\\frac{{m+1}}{{2}}$ 個彼此不同的候選位置不可能全被佔住，一定找得到空位：11 格的表只放了 5 個以下，6 個候選位置至少有一格是空的。這只是保證；表本身仍然可以放超過一半，講義的九個數就放進了 11 格，只是之後的 key 有可能找不到空位。</p>
 {d.quiz('quad')}
 '''
-    return f'''<p>平方探查跳的距離越來越大，雜湊值不同的 key 很快就分開，不容易像線性探查那樣連成一長串。</p>
-{d.fold('平方探查的兩個限制與推導', body)}
+    return f'''<p>平方探測跳的距離越來越大，雜湊值不同的 key 很快就分開，不容易像線性探測那樣連成一長串。</p>
+{d.fold('平方探測的兩個限制與推導', body)}
 '''
 
 
 def open_vs_chain():
     d = _h()
-    cmp = d.table(['', '開放定址（線性、跳格、平方探查）', '鏈結法'], [
+    cmp = d.table(['', '開放定址（線性、跳格、平方探測）', '鏈結法'], [
         ['碰撞的元素放哪裡', '表裡另一個空的 slot', '同一個 slot 的鏈上'],
         ['負載因子 $\\lambda$', '最多是 1，表滿就放不下', '可以超過 1'],
-        ['搜尋時看哪些元素', '沿著探查序列，直到找到、碰到空槽或繞回起點', '只看自己那條鏈'],
+        ['搜尋時看哪些元素', '沿著探測序列，直到找到、碰到空槽或繞回起點', '只看自己那條鏈'],
         ['額外空間', '不需要', '每個元素多一個鏈結節點'],
         ['$\\lambda$ 變大時', '比較次數急遽上升', '大約隨 $\\lambda$ 線性增加'],
     ])
@@ -212,16 +212,16 @@ def open_vs_chain():
         ['44', '0', '3', '0 → 3', '3'],
     ])
     prog = d.card('雙重雜湊放入 22、33、44', RUN['double_hash'], kind='run', stdout=OUT['double_hash'], show_out=True,
-                  note='三個 key 的 $h_1$ 都是 0，但跳的格數不同，各走各的路線。用線性探查的話，它們會擠在 0、1、2。')
+                  note='三個 key 的 $h_1$ 都是 0，但跳的格數不同，各走各的路線。用線性探測的話，它們會擠在 0、1、2。')
     body = f'''<h4>雙重雜湊（double hashing）</h4>
-<p>線性探查與平方探查的路線只由起點決定，雜湊值相同的 key 就走同一條路。雙重雜湊再用第二個雜湊函數 $h_2$ 決定<strong>每個 key 自己的跳格數</strong>：</p>
+<p>線性探測與平方探測的路線只由起點決定，雜湊值相同的 key 就走同一條路。雙重雜湊再用第二個雜湊函數 $h_2$ 決定<strong>每個 key 自己的跳格數</strong>：</p>
 <p>$$h(k, i) = \\big(h_1(k) + i \\cdot h_2(k)\\big) \\bmod m, \\quad i = 0, 1, 2, \\ldots$$</p>
 <p>以 $m = 11$、$h_2(k) = 1 + (k \\bmod 7)$ 依序放入 22、33、44：</p>
 {dh_rows}
 {prog}
-<p>$h_2(k)$ 不可以是 0，而且要和 $m$ 互質，探查序列才走得遍整張表；這就是前面的 gcd 條件。$m$ 是質數、$1 \\le h_2(k) &lt; m$ 時自動成立。</p>
+<p>$h_2(k)$ 不可以是 0，而且要和 $m$ 互質，探測序列才走得遍整張表；這就是前面的 gcd 條件。$m$ 是質數、$1 \\le h_2(k) &lt; m$ 時自動成立。</p>
 <h4>開放定址的刪除</h4>
-<p>開放定址不能直接把要刪的格子清空。用講義的表為例：55 從 slot 0 探查到 2，如果刪掉 slot 1 的 44 並清成空槽，再找 55 時會在 slot 1 碰到空槽就停下，誤判 55 不在。常見的做法是改放「已刪除」的記號（tombstone）：搜尋時跳過它繼續找，插入時可以重新使用這一格。鏈結法只要把元素從鏈上拿掉。</p>
+<p>開放定址不能直接把要刪的格子清空。用講義的表為例：55 從 slot 0 探測到 2，如果刪掉 slot 1 的 44 並清成空槽，再找 55 時會在 slot 1 碰到空槽就停下，誤判 55 不在。常見的做法是改放「已刪除」的記號（tombstone）：搜尋時跳過它繼續找，插入時可以重新使用這一格。鏈結法只要把元素從鏈上拿掉。</p>
 <h4>名稱容易混淆</h4>
 <p>開放定址也叫 closed hashing（元素一定待在表內）；鏈結法也叫 separate chaining、open hashing 或 closed addressing。Open addressing 和 open hashing 指的是相反的兩種做法，本章統一用「開放定址」與「鏈結法」。標準函式庫的 <code>std::unordered_map</code> 常見的實作用鏈結法。</p>
 '''
@@ -236,25 +236,25 @@ def open_vs_chain():
 def load_analysis():
     d = _h()
     formulas = d.table(['', '成功搜尋', '失敗搜尋'], [
-        ['線性探查（探查的 slot 數）', '$\\approx \\frac{1}{2}\\left(1 + \\frac{1}{1-\\lambda}\\right)$', '$\\approx \\frac{1}{2}\\left(1 + \\frac{1}{(1-\\lambda)^2}\\right)$'],
+        ['線性探測（探測的 slot 數）', '$\\approx \\frac{1}{2}\\left(1 + \\frac{1}{1-\\lambda}\\right)$', '$\\approx \\frac{1}{2}\\left(1 + \\frac{1}{(1-\\lambda)^2}\\right)$'],
         ['鏈結法（和 key 比較的次數）', '$\\approx 1 + \\frac{\\lambda}{2}$', '$\\approx \\lambda$'],
     ])
     body = f'''<p><strong>假設</strong>：雜湊函數把每個 key 平均、獨立地分到 $m$ 個 slot；表中已有 $n$ 個元素，負載因子 $\\lambda = n/m$（開放定址時 $0 \\le \\lambda &lt; 1$）；成功搜尋時要找的是表中每個 key 的機率相同；中間沒有刪除。下表的數字是表很大時的近似值：</p>
 {formulas}
-<p>兩列計的單位不同。線性探查計的是看了幾個 slot，失敗搜尋要把最後碰到的空槽也算進去；鏈結法計的是和鏈上幾個 key 比過。</p>
+<p>兩列計的單位不同。線性探測計的是看了幾個 slot，失敗搜尋要把最後碰到的空槽也算進去；鏈結法計的是和鏈上幾個 key 比過。</p>
 <h4>鏈結法</h4>
 <p><strong>失敗搜尋</strong>：要找的 key 不在表中，得把它那個 slot 的整條鏈看完。$n$ 個元素平均分到 $m$ 條鏈，每條平均有 $n/m = \\lambda$ 個元素，所以平均比較 $\\lambda$ 次。</p>
 <p><strong>成功搜尋</strong>：新元素接在鏈的尾端。第 $t$ 個放進去的元素（$t = 1, \\ldots, n$）進去時，表裡已有 $t - 1$ 個元素，它那條鏈前面平均已有 $\\frac{{t-1}}{{m}}$ 個；找它時要先比過這些，再比它自己，共 $1 + \\frac{{t-1}}{{m}}$ 次。對 $n$ 個元素取平均：</p>
 <p>$$\\frac{{1}}{{n}}\\sum_{{t=1}}^{{n}}\\left(1 + \\frac{{t-1}}{{m}}\\right) = 1 + \\frac{{n-1}}{{2m}} \\approx 1 + \\frac{{\\lambda}}{{2}}$$</p>
-<h4>線性探查</h4>
-<p><strong>失敗搜尋</strong>：先看一個簡化的模型，假設每次探查都像重新隨機挑一個 slot。表裡 $\\lambda$ 比例的 slot 被佔用，每次撞到已佔用 slot 的機率約是 $\\lambda$。失敗搜尋要一直探查到碰見空槽：第 1 次一定要探查，需要第 2 次的機率約是 $\\lambda$，需要第 3 次的機率約是 $\\lambda^2$……，平均約是</p>
+<h4>線性探測</h4>
+<p><strong>失敗搜尋</strong>：先看一個簡化的模型，假設每次探測都像重新隨機挑一個 slot。表裡 $\\lambda$ 比例的 slot 被佔用，每次撞到已佔用 slot 的機率約是 $\\lambda$。失敗搜尋要一直探測到碰見空槽：第 1 次一定要探測，需要第 2 次的機率約是 $\\lambda$，需要第 3 次的機率約是 $\\lambda^2$……，平均約是</p>
 <p>$$1 + \\lambda + \\lambda^2 + \\cdots = \\frac{{1}}{{1-\\lambda}}$$</p>
-<p>線性探查比這個模型慢，因為群聚：佔用的 slot 連成一段一段，撞進一段就得走到段尾，而段越長越容易被撞上。把群聚算進去的精確分析是 Knuth 的結果（《The Art of Computer Programming》第 3 卷 6.4 節），得到失敗搜尋約 $\\frac{{1}}{{2}}\\left(1 + \\frac{{1}}{{(1-\\lambda)^2}}\\right)$ 次。這一條是<strong>引用的結果</strong>，推導要對所有可能的群聚長度做組合計數，這裡不展開；上面的簡化模型只說明了分母的 $1 - \\lambda$ 從哪裡來。$\\lambda = 0.5$ 時是 2.5 次，簡化模型是 2 次；$\\lambda = 0.9$ 時是 50.5 次，簡化模型只有 10 次。群聚在表快滿時影響最大。</p>
-<p><strong>成功搜尋</strong>可以從失敗搜尋推出來。找某個 key 時走的探查路線，和當初插入它時一模一樣；插入時探查的次數，就是「當時」做一次失敗搜尋的次數。設 $U(x)$ 是負載因子為 $x$ 時失敗搜尋的平均次數。元素是在負載因子從 0 慢慢長到 $\\lambda$ 的過程中一個一個放進去的，對所有元素平均，就是把 $U$ 在 $0, \\frac{{1}}{{m}}, \\ldots, \\frac{{n-1}}{{m}}$ 取平均；表很大時，這個平均約等於積分：</p>
+<p>線性探測比這個模型慢，因為群聚：佔用的 slot 連成一段一段，撞進一段就得走到段尾，而段越長越容易被撞上。把群聚算進去的精確分析是 Knuth 的結果（《The Art of Computer Programming》第 3 卷 6.4 節），得到失敗搜尋約 $\\frac{{1}}{{2}}\\left(1 + \\frac{{1}}{{(1-\\lambda)^2}}\\right)$ 次。這一條是<strong>引用的結果</strong>，推導要對所有可能的群聚長度做組合計數，這裡不展開；上面的簡化模型只說明了分母的 $1 - \\lambda$ 從哪裡來。$\\lambda = 0.5$ 時是 2.5 次，簡化模型是 2 次；$\\lambda = 0.9$ 時是 50.5 次，簡化模型只有 10 次。群聚在表快滿時影響最大。</p>
+<p><strong>成功搜尋</strong>可以從失敗搜尋推出來。找某個 key 時走的探測路線，和當初插入它時一模一樣；插入時探測的次數，就是「當時」做一次失敗搜尋的次數。設 $U(x)$ 是負載因子為 $x$ 時失敗搜尋的平均次數。元素是在負載因子從 0 慢慢長到 $\\lambda$ 的過程中一個一個放進去的，對所有元素平均，就是把 $U$ 在 $0, \\frac{{1}}{{m}}, \\ldots, \\frac{{n-1}}{{m}}$ 取平均；表很大時，這個平均約等於積分：</p>
 <p>$$S(\\lambda) \\approx \\frac{{1}}{{\\lambda}}\\int_0^{{\\lambda}} U(x)\\,dx = \\frac{{1}}{{\\lambda}}\\int_0^{{\\lambda}} \\frac{{1}}{{2}}\\left(1 + \\frac{{1}}{{(1-x)^2}}\\right) dx = \\frac{{1}}{{2}}\\left(1 + \\frac{{1}}{{1-\\lambda}}\\right)$$</p>
 <p>中間用到 $\\int_0^{{\\lambda}} \\frac{{dx}}{{(1-x)^2}} = \\frac{{1}}{{1-\\lambda}} - 1 = \\frac{{\\lambda}}{{1-\\lambda}}$。鏈結法的成功搜尋也能這樣算：插入時那條鏈的長度就是當時失敗搜尋的比較次數 $x$，找它要再多比自己一次，$1 + \\frac{{1}}{{\\lambda}}\\int_0^{{\\lambda}} x\\,dx = 1 + \\frac{{\\lambda}}{{2}}$，和上面的加總 $1 + \\frac{{n-1}}{{2m}}$ 只差 $\\frac{{1}}{{2m}}$，表很大時可以忽略。</p>
 '''
-    return ('<p>負載因子 $\\lambda$ 越大，碰撞越多，平均要比較的次數也越多。線性探查在 $\\lambda$ 接近 1 時會急遽變慢；'
+    return ('<p>負載因子 $\\lambda$ 越大，碰撞越多，平均要比較的次數也越多。線性探測在 $\\lambda$ 接近 1 時會急遽變慢；'
             '鏈結法的比較次數大約只隨 $\\lambda$ 線性增加，比較穩定。</p>\n'
             + d.fold('平均比較次數的公式與推導', body) + '\n')
 

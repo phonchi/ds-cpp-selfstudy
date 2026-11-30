@@ -36,7 +36,7 @@ def main():
     text = text.replace('。攤平索引 0,4,8,1,5,9,…每步跳 4 格：大矩陣時 cache miss 連發。', '。攤平索引 0,4,8,1,5,9,…沿欄跨列跳 4 格，換欄時回到前方；可能較不利於快取。')
     text = text.replace("$('spStore').innerHTML = `<strong>COO</strong>：${coo}<br><strong>DOK</strong>：${dok}`;", "const chain = entries.map(e => `(${e.r},${e.c},${e.v})`).join(' → ');\n  $('spStore').innerHTML = `<strong>COO</strong>：${coo}<br><strong>DOK</strong>：${dok}<br><strong>Linear list</strong>：head → ${chain ? chain + ' → ' : ''}nullptr`;")
     text = text.replace('隨機讀寫 O(log nnz) 或 O(1)；COO 要線性掃、密陣列 10¹⁰ 格根本放不下（40GB+）。', 'std::map 查找 O(log(nnz+1))；unordered_map 平均 O(1)。未排序 COO 需線性掃描；密矩陣需要 Rows×Cols 格。')
-    text = text.replace('COO 隨機查 (r,c) 要掃整條列表：它是「建構/匯出」格式。', '未排序 COO 需線性掃描；排序後雖可二分查詢，插入仍可能搬移後續項目。')
+    text = text.replace('COO 隨機查 (r,c) 要掃整條列表：它是「建構/匯出」格式。', '未排序 COO 需線性掃描；排序後雖可二元搜尋，插入仍可能搬移後續項目。')
     text = text.replace('i×行數(4)+j', 'i×欄數(4)+j')
     address_old = "const size = parseInt($('addrSize').value, 10);\n  const el = $('addrVis');"
     address_new = "const size = parseInt($('addrSize').value, 10);\n  if (sel < 0) setStatus('addrStatus', `每格 ${size} bytes，起始位址 1000。點格子查看位址計算。`);\n  const el = $('addrVis');"

@@ -8,6 +8,7 @@ WEEK7 = 'PLZAdKohP8LHE'
 WEEK10 = 'PLKFmj03qksgM'
 WEEK11 = 'PLeUd6FXQglBE'
 WEEK12 = 'PLBOz_RWGZKok'
+WEEK13 = 'PLBr5LdpVRHmE'
 
 def _video(video_id, playlist=WEEK6):
     return f'https://www.youtube.com/watch?v={video_id}&list={playlist}'
@@ -38,6 +39,11 @@ RECORDINGS = {
         ('▶ 錄影：Map ADT 與 Bubble Sort', _video('ZRvncTmrOg0', WEEK12)),
         ('▶ 錄影：Selection、Insertion 與 Shell Sort', _video('ELUIXir94AI', WEEK12)),
         ('▶ 錄影：Merge Sort 與 Quick Sort', _video('EL1e3kGkYSY', WEEK12)),
+    ],
+    'graphs': [
+        ('▶ 錄影：Graph ADT', _video('00HTKdlo5lw', WEEK13)),
+        ('▶ 錄影：Word Ladder 與 BFS', _video('RR2eHIQGbCA', WEEK13)),
+        ("▶ 錄影：Knight's Tour 與 DFS", _video('bKr_rg5D9S8', WEEK13)),
     ],
 }
 

@@ -624,7 +624,7 @@ function buildWorld(THREE, addons, renderer, stage, canvas) {
     return 2.5;
   };
 
-  // 06 遞迴：層疊塔。fact(4) 一層層往上蓋，到基底條件插旗，再由上往下拆，回傳值逐層送下
+  // 06 遞迴：層疊塔。fact(4) 一層層往上蓋，到基本情況插旗，再由上往下拆，回傳值逐層送下
   LM.recursion = S => {
     const L = LOC(S), { q } = L, FX = -1.6, FW = 3.5, FD = 3, H = .78;
     q('round', FX, 0, 0, FW + .7, .14, FD + .7, C.stone);
@@ -650,7 +650,7 @@ function buildWorld(THREE, addons, renderer, stage, canvas) {
     return 3.9;
   };
 
-  // 07 搜尋與排序：郵務分揀所。m = 11、線性探查（與教材同一批值）；旁邊的貨箱堆跑一趟氣泡排序
+  // 07 搜尋與排序：郵務分揀所。m = 11、線性探測（與教材同一批值）；旁邊的貨箱堆跑一趟氣泡排序
   LM.searching_sorting = S => {
     const L = LOC(S), { q } = L, M_ = 11, s = .68, x0 = -M_ * s / 2, z0 = 2, sx = i => x0 + s * i + s / 2;
     q('round', 0, 0, z0, M_ * s + .25, .1, 1.25, C.stoneDark);
@@ -676,7 +676,7 @@ function buildWorld(THREE, addons, renderer, stage, canvas) {
       paths.forEach((p, i) => {
         const a = i * per, b = a + per;
         if (u < a || u >= .985) { RD.hide(cubes[i]); return; }
-        // 先飛到雜湊值那一格的上方，再逐格往後探查，找到空格才放下去：不會穿過已經存好的貨箱
+        // 先飛到雜湊值那一格的上方，再逐格往後探測，找到空格才放下去：不會穿過已經存好的貨箱
         const t = clamp01((u - a) / (b - a)), fall = seg(t, 0, .45), slide = seg(t, .45, .8), drop = seg(t, .8, 1), HOVER = .85;
         RD.color(cubes[i], p.collide && fall >= 1 ? C.red : C.amber);    // 碰撞取決於表的狀態：撞到才變色
         const land = sx(p.hops[0]), fin = sx(p.hops[p.hops.length - 1]);

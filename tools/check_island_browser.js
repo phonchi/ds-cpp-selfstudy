@@ -117,7 +117,7 @@ function indepWalk(g) {
     // 圖要有環：連通且邊數 ≥ 頂點數
     const vN = Object.keys(inv.graphs.level).length;
     if (inv.graphs.edges.length < vN) note('圖沒有環'); else ok(`圖有環（${vN} 頂點、${inv.graphs.edges.length} 邊）`);
-    // 線性探查：獨立再跑一次
+    // 線性探測：獨立再跑一次
     { const t = Array(11).fill(null), want = [54, 26, 93, 17, 77, 31, 44, 55].map(k => { let i = k % 11; while (t[i] !== null) i = (i + 1) % 11; t[i] = k; return i; });
       const got = inv.searching_sorting.paths.map(p => p.hops[p.hops.length - 1]);
       if (want.join() !== got.join()) note(`雜湊落點不符：${got} vs ${want}`); else ok(`雜湊落點相符：${got}`); }

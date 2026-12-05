@@ -373,7 +373,7 @@ KT_UNDO = ('<p>回溯的模式可以記成<strong>選擇 → 探索 → 撤銷</
 
 PAREN_MATH = ('<p>記 $d(u)$ 為 discovery 時間、$f(u)$ 為 closing 時間，令 $I_u=[d(u),f(u)]$。對任兩個不同的頂點 $u$、$v$，下面三種情況恰好成立一種：</p>'
     + '$$I_u\\cap I_v=\\varnothing,\\qquad I_v\\subsetneq I_u,\\qquad I_u\\subsetneq I_v.$$'
-    + '<p>不可能出現 $d(u)&lt;d(v)&lt;f(u)&lt;f(v)$ 這種交錯：$v$ 若在 $u$ 完成之前被發現，它就是 $u$ 的子孫，遞迴必須先完成 $v$ 才能回到 $u$。判斷祖先關係時最常用的形式是：在深度優先森林裡，$u$ 是 $v$ 的真祖先，若且唯若 $d(u)&lt;d(v)&lt;f(v)&lt;f(u)$。例如上面的程式輸出中，B 的 [2, 11] 包住 C 的 [3, 4]，B 就是 C 的祖先。</p>')
+    + '<p>不可能出現 $d(u)&lt;d(v)&lt;f(u)&lt;f(v)$ 這種交錯：$v$ 若在 $u$ 完成之前被發現，它就是 $u$ 的子孫，遞迴必須先完成 $v$ 才能回到 $u$。判斷祖先關係時最常用的形式是：在深度優先森林裡，$u$ 是 $v$ 的真祖先，若且唯若 $d(u)&lt;d(v)&lt;f(v)&lt;f(u)$。例如下面的程式輸出中，B 的 [2, 11] 包住 C 的 [3, 4]，B 就是 C 的祖先。</p>')
 
 KT_FRACTION = ('<p>設整棵搜尋樹有 $k^N$ 個節點，而我們只需要探索其中比例 $c$（$0 < c \\le 1$）的節點就能找到一個解，實際探索的節點數是 $c \\cdot k^N$。只要 $c$ 是不隨棋盤大小改變的常數，$c \\cdot k^N$ 仍然是 $O(k^N)$：探索 10% 或 0.001%，都只是把指數函數乘上一個常數，不會讓它變成多項式。</p>'
     + '<p>這段推論假設了比例 $c$ 是常數，但沒有證明這件事。如果某個搜尋策略讓需要探索的節點只跟 $N$ 成正比，比例 $c$ 就會隨 $N$ 變大而急速變小，實際的工作量也就不是指數。Warnsdorff 在實務上就很接近這種情況：它常常只要很少的回溯就找到解，但沒有人保證最壞情況也是如此。比較穩妥的讀法是：<strong>提早停止不一定能消除指數成長，尤其是最壞情況</strong>。</p>')
@@ -383,7 +383,7 @@ KT_WARN = ('<p>Warnsdorff 規則是一種<strong>最受限制的先處理</stron
     + '<p><code>orderByAvail</code> 裡數的是<strong>目前</strong>還剩幾個白色鄰居（可用度數），不是棋盤上原本的度數，所以同一格在搜尋的不同時刻，排名可能不一樣。角落與邊緣原本的走法就少（角落只有 2 種），這條規則自然會先把它們處理掉。</p>'
     + '<p>它只改變嘗試鄰居的<strong>順序</strong>，沒有刪掉任何分支：搭配完整的回溯，還是會在必要時試遍所有可能，不會漏掉解；但最壞情況的時間仍然可能是指數。同樣的想法也用在數獨、限制滿足問題（constraint satisfaction problem，CSP）等組合搜尋問題。</p>'
     + '<p>這條規則只往前看一步。兩個候選格剩下的出口數相同時，<code>orderByAvail</code> 排序 <code>pair</code> 會改比 key 字串，這只是一個任意的選擇，可能把騎士帶進死路，要靠回溯才能改走另一格。</p>'
-    + '<p>有些起點甚至注定無解。把 5×5 棋盤的左上角塗黑、黑白交錯，共有 13 個黑格、12 個白格。騎士每跳一步就換一次顏色，所以走遍 25 格的路徑上，第 1、3、5、…、25 格都和起點同色，共 13 格，起點必須是黑格。騎士圖本身是連通的，從白格出發的 BFS 或 DFS 照樣能走到每一格，但找不到一條把 25 格串起來的路徑。這時 Warnsdorff 的排序幫不上忙，程式必須把所有分支都試完，才能回傳 <code>false</code>。</p>')
+    + '<p>有些起點甚至注定無解。把 5×5 棋盤的左上角當成淺色、深淺交錯，共有 13 個淺色格、12 個深色格。騎士每跳一步就換一次顏色，所以走遍 25 格的路徑上，第 1、3、5、…、25 格都和起點同色，共 13 格，起點必須是淺色格。騎士圖本身是連通的，從深色格出發的 BFS 或 DFS 照樣能走到每一格，但找不到一條把 25 格串起來的路徑。這時 Warnsdorff 的排序幫不上忙，程式必須把所有分支都試完，才能回傳 <code>false</code>。下面的互動動畫在奇數邊長的棋盤上只提供淺色格當起點，也是這個原因。</p>')
 
 
 def knight():
@@ -599,7 +599,7 @@ def dij_run():
     return f'''<h3>講義的 dijkstra</h3>
 {listing('講義程式：dijkstra', '講義 08 · dijkstra', DIJKSTRA)}
 <p>本課程的 C++ 實作使用 <strong>lazy 優先佇列</strong>。鬆弛（relaxation）讓某個距離變小時，直接推入一筆新的 <code>(distance, key)</code>，不去 heap 裡找舊的那一筆；之後舊的、比較大的那一筆到了最上面，演算法認出它已經過期，直接略過。</p>
-<p>因此同一個頂點可能在優先佇列裡有好幾筆。每一筆都同時帶著暫定距離與頂點的 key，取出最小的那筆時，仍然知道要處理哪個頂點。佇列裡的距離是<strong>推入當時</strong>的候選值，頂點的 <code>distance</code> 則是<strong>目前</strong>已知的最佳值，兩者不一定相同。取出最上面的那一筆、用 <code>top.second</code> 拿到 key 之後，先看這個 key 是否已經在 <code>visited</code> 裡；在的話，表示更早、更小的那一筆已經讓它的距離確定，這一筆就是過期的，直接略過，不掃描它的相鄰 map。</p>
+<p>因此同一個頂點可能在優先佇列裡有好幾筆。每一筆都同時帶著暫定距離與頂點的 key，取出最小的那筆時，仍然知道要處理哪個頂點。佇列裡的距離是<strong>推入當時</strong>的候選值，頂點的 <code>distance</code> 則是<strong>目前</strong>已知的最佳值，兩者不一定相同。取出最上面的那一筆、拆成 <code>distance</code> 與 <code>currentKey</code> 之後，先看 <code>currentKey</code> 是否已經在 <code>visited</code> 裡；在的話，表示更早、更小的那一筆已經讓它的距離確定，這一筆就是過期的，直接略過，不掃描它的相鄰 map。</p>
 <p>這個版本沒有 <code>changePriority()</code>。每次成功的鬆弛只做一次 heap push，所以最多推入 $O(|E|)$ 筆，取出的次數也一樣。標頭裡的版本在一開始還會把每個頂點的距離重設為 <code>INT_MAX</code>，並檢查每條邊的權重：</p>
 {snippet('graph_algos.hpp · dijkstra 開頭的重設與檢查', HEADER_DIJ_CHECK, kind='fragment')}
 <h3>在路由圖上追蹤 Dijkstra</h3>
@@ -611,10 +611,10 @@ def dij_run():
 {lecture_program('講義完整程式：每個頂點的距離與 previous', '講義 08 · dijkstra', DIJ_MAIN, OUT['dij'],
                  note='格式是「頂點: 距離 (previous)」。w 的直達成本是 5，最後降到 3，走的是 u→x→y→w。', did='dx-dij')}
 <p>現在每個頂點都存著從 <code>u</code> 出發的<strong>最短</strong>路徑長度，沿 <code>previous</code> 往回走就能重建那條路徑。標頭的 <code>findPath</code> 做的就是這件事：從終點沿 previous 走回起點，再把結果反轉。</p>
-{fold('為什麼取出時距離就確定了：正確性的證明', DIJ_PROOF)}
 {listing('課程標頭的 findPath', 'pythonds3/cppds/graph_algos.hpp · findPath', HEADER_FINDPATH, kind='header')}
 {lecture_program('講義完整程式：用 findPath 取出 u 到 z 的路徑', '講義 08 · dijkstra + findPath', DIJ_PATH_MAIN, OUT['dij_path'],
                  note='u 到 z 的最短路徑經過 x 和 y，總長 1 + 1 + 1 = 3。')}
+{fold('為什麼取出時距離就確定了：正確性的證明', DIJ_PROOF)}
 <p>網際網路上實際傳送訊息時，用的是其他找最短路徑的演算法。在網際網路上用 Dijkstra 的一個問題是：演算法執行時需要整張圖的完整表示，也就是每台路由器都要有網際網路上所有路由器的完整地圖。實際上並非如此，其他變形的演算法讓每台路由器邊走邊認識這張圖。</p>
 {fold('為什麼需要完整的地圖、實際網路怎麼做', ROUTING)}
 <h3>Dijkstra 的分析</h3>

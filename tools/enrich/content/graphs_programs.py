@@ -220,16 +220,19 @@ DIJKSTRA = r'''void dijkstra(Graph& g, string startKey) {
     priority_queue<pair<int, string>,
                    vector<pair<int, string>>,
                    greater<pair<int, string>>> pq;
+    set<string> visited;   // vertices whose shortest distance is final
     g.vertices[startKey].distance = 0;
     pq.push({0, startKey});
 
     while (!pq.empty()) {
         auto [distance, currentKey] = pq.top();
         pq.pop();
-        if (distance > g.vertices[currentKey].distance) {
-            continue;   // stale entry - an older candidate superseded by a better one
+        if (visited.count(currentKey)) {
+            continue;   // already finalized - this entry is stale
         }
+        visited.insert(currentKey);
         for (auto& n : g.vertices[currentKey].neighbors) {
+            if (visited.count(n.first)) continue;   // a final distance never changes
             int newDistance = g.vertices[currentKey].distance + n.second;
             if (newDistance < g.vertices[n.first].distance) {
                 g.vertices[n.first].distance = newDistance;

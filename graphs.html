@@ -2033,25 +2033,28 @@ hat: bat cat</pre></div>
 <span class="line" data-l="3">    priority_queue&lt;pair&lt;<span class="kw">int</span>, string&gt;,</span>
 <span class="line" data-l="4">                   vector&lt;pair&lt;<span class="kw">int</span>, string&gt;&gt;,</span>
 <span class="line" data-l="5">                   greater&lt;pair&lt;<span class="kw">int</span>, string&gt;&gt;&gt; pq;</span>
-<span class="line" data-l="6">    g.vertices[startKey].distance = <span class="num">0</span>;</span>
-<span class="line" data-l="7">    pq.push({<span class="num">0</span>, startKey});</span>
-<span class="line" data-l="8"> </span>
-<span class="line" data-l="9">    <span class="kw">while</span> (!pq.empty()) {</span>
-<span class="line" data-l="10">        <span class="kw">auto</span> [distance, currentKey] = pq.top();</span>
-<span class="line" data-l="11">        pq.pop();</span>
-<span class="line" data-l="12">        <span class="kw">if</span> (distance &gt; g.vertices[currentKey].distance) {</span>
-<span class="line" data-l="13">            <span class="kw">continue</span>;   <span class="com">// stale entry - an older candidate superseded by a better one</span></span>
-<span class="line" data-l="14">        }</span>
-<span class="line" data-l="15">        <span class="kw">for</span> (<span class="kw">auto</span>&amp; n : g.vertices[currentKey].neighbors) {</span>
-<span class="line" data-l="16">            <span class="kw">int</span> newDistance = g.vertices[currentKey].distance + n.second;</span>
-<span class="line" data-l="17">            <span class="kw">if</span> (newDistance &lt; g.vertices[n.first].distance) {</span>
-<span class="line" data-l="18">                g.vertices[n.first].distance = newDistance;</span>
-<span class="line" data-l="19">                g.vertices[n.first].previous = currentKey;</span>
-<span class="line" data-l="20">                pq.push({newDistance, n.first});</span>
-<span class="line" data-l="21">            }</span>
-<span class="line" data-l="22">        }</span>
-<span class="line" data-l="23">    }</span>
-<span class="line" data-l="24">}</span></div>
+<span class="line" data-l="6">    set&lt;string&gt; visited;   <span class="com">// vertices whose shortest distance is final</span></span>
+<span class="line" data-l="7">    g.vertices[startKey].distance = <span class="num">0</span>;</span>
+<span class="line" data-l="8">    pq.push({<span class="num">0</span>, startKey});</span>
+<span class="line" data-l="9"> </span>
+<span class="line" data-l="10">    <span class="kw">while</span> (!pq.empty()) {</span>
+<span class="line" data-l="11">        <span class="kw">auto</span> [distance, currentKey] = pq.top();</span>
+<span class="line" data-l="12">        pq.pop();</span>
+<span class="line" data-l="13">        <span class="kw">if</span> (visited.count(currentKey)) {</span>
+<span class="line" data-l="14">            <span class="kw">continue</span>;   <span class="com">// already finalized - this entry is stale</span></span>
+<span class="line" data-l="15">        }</span>
+<span class="line" data-l="16">        visited.insert(currentKey);</span>
+<span class="line" data-l="17">        <span class="kw">for</span> (<span class="kw">auto</span>&amp; n : g.vertices[currentKey].neighbors) {</span>
+<span class="line" data-l="18">            <span class="kw">if</span> (visited.count(n.first)) <span class="kw">continue</span>;   <span class="com">// a final distance never changes</span></span>
+<span class="line" data-l="19">            <span class="kw">int</span> newDistance = g.vertices[currentKey].distance + n.second;</span>
+<span class="line" data-l="20">            <span class="kw">if</span> (newDistance &lt; g.vertices[n.first].distance) {</span>
+<span class="line" data-l="21">                g.vertices[n.first].distance = newDistance;</span>
+<span class="line" data-l="22">                g.vertices[n.first].previous = currentKey;</span>
+<span class="line" data-l="23">                pq.push({newDistance, n.first});</span>
+<span class="line" data-l="24">            }</span>
+<span class="line" data-l="25">        }</span>
+<span class="line" data-l="26">    }</span>
+<span class="line" data-l="27">}</span></div>
 </div></div></details>
 <p>本課程的 C++ 實作使用 <strong>lazy 優先佇列</strong>。鬆弛（relaxation）讓某個距離變小時，直接推入一筆新的 <code>(distance, key)</code>，不去 heap 裡找舊的那一筆；之後舊的、比較大的那一筆到了最上面，演算法認出它已經過期，直接略過。</p>
 <p>因此同一個頂點可能在優先佇列裡有好幾筆。每一筆都同時帶著暫定距離與頂點的 key，取出最小的那筆時，仍然知道要處理哪個頂點。取出 <code>(queuedDistance, key)</code> 之後，把 <code>queuedDistance</code> 和這個頂點目前存的距離比較；比較大就表示後來的鬆弛已經取代了這一筆，直接略過，不掃描它的相鄰 map。</p>

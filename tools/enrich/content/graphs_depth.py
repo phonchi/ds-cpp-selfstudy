@@ -568,7 +568,7 @@ def dij_run():
     return f'''<h3>講義的 dijkstra</h3>
 {listing('講義程式：dijkstra', '講義 08 · dijkstra', DIJKSTRA)}
 <p>本課程的 C++ 實作使用 <strong>lazy 優先佇列</strong>。鬆弛（relaxation）讓某個距離變小時，直接推入一筆新的 <code>(distance, key)</code>，不去 heap 裡找舊的那一筆；之後舊的、比較大的那一筆到了最上面，演算法認出它已經過期，直接略過。</p>
-<p>因此同一個頂點可能在優先佇列裡有好幾筆。每一筆都同時帶著暫定距離與頂點的 key，取出最小的那筆時，仍然知道要處理哪個頂點。取出 <code>(queuedDistance, key)</code> 之後，把 <code>queuedDistance</code> 和這個頂點目前存的距離比較；比較大就表示後來的鬆弛已經取代了這一筆，直接略過，不掃描它的相鄰 map。</p>
+<p>因此同一個頂點可能在優先佇列裡有好幾筆。每一筆都同時帶著暫定距離與頂點的 key，取出最小的那筆時，仍然知道要處理哪個頂點。取出 <code>(queuedDistance, key)</code> 之後，先看 <code>key</code> 是否已經在 <code>visited</code> 裡；在的話，表示更早、更小的那一筆已經讓它的距離確定，這一筆就是過期的，直接略過，不掃描它的相鄰 map。</p>
 <p>這個版本沒有 <code>changePriority()</code>。每次成功的鬆弛只做一次 heap push，所以最多推入 $O(|E|)$ 筆，取出的次數也一樣。標頭裡的版本在一開始還會把每個頂點的距離重設為 <code>INT_MAX</code>，並檢查每條邊的權重：</p>
 {snippet('graph_algos.hpp · dijkstra 開頭的重設與檢查', HEADER_DIJ_CHECK, kind='fragment')}
 <h3>在路由圖上追蹤 Dijkstra</h3>
@@ -693,7 +693,7 @@ def recap():
         ('騎士巡邏用了 Warnsdorff 就一定很快嗎？',
          '<p>Warnsdorff 只是改變嘗試的順序，讓搜尋通常很快找到解；遇到不幸的情況，回溯仍然可能非常多，最壞情況還是指數時間。啟發式加快的是常見情況，不改變最壞情況的保證。</p>'),
         ('Dijkstra 的佇列裡同一個頂點出現好幾次，不會出錯嗎？',
-         '<p>不會。每一筆都帶著推入時的距離；取出時如果這個距離比頂點目前存的距離大，代表後來已經找到更短的路，這筆就是過期的，直接略過。只有和目前距離相同的那一筆會真正展開鄰居。</p>'),
+         '<p>不會。取出一筆時先看這個頂點是否已經在 <code>visited</code> 裡；在的話，代表更早、距離更小的那一筆已經讓它的距離確定，這筆就是過期的，直接略過。每個頂點只有第一次被取出的那一筆會真正展開鄰居。</p>'),
         ('Prim 和 Dijkstra 的程式幾乎一樣，結果差在哪裡？',
          '<p>差在 newDistance 的算法。Dijkstra 用 d(u) + w(u, v)，每個頂點存的是到起點的總距離；Prim 只用 w(u, v)，每個頂點存的是把它接上樹的那條邊的權重。同一張圖，最短路徑樹和最小生成樹不一定相同。</p>'),
         ('程式裡的無向圖是怎麼存的？',

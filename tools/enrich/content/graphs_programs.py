@@ -232,7 +232,7 @@ DIJKSTRA = r'''void dijkstra(Graph& g, string startKey) {
         }
         visited.insert(currentKey);
         for (auto& n : g.vertices[currentKey].neighbors) {
-            if (visited.count(n.first)) continue;   // a final distance never changes
+            if (visited.count(n.first)) continue;   // already final
             int newDistance = g.vertices[currentKey].distance + n.second;
             if (newDistance < g.vertices[n.first].distance) {
                 g.vertices[n.first].distance = newDistance;

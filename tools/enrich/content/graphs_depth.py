@@ -346,7 +346,7 @@ def bfs_trace():
 # ---------------------------------------------------------------- P04 extras (補充)
 KT_COUNT = ('<p>8×8 棋盤上<strong>有方向的 tour</strong> 共有 19,591,828,170,979,904 條（OEIS A165134），約為 $1.96 \\times 10^{16}$。終點能一步跳回起點（封閉）與不能跳回（開放）的 tour 都算，同一條路線正著走、倒著走算兩種。</p>'
     + '<p>有些資料會看到 $10^{35}$ 這個量級（約 $1.305 \\times 10^{35}$，Mordecki 2001），那是一個<strong>上界</strong>：真正的個數不會超過它，但它比實際個數大了將近 19 個數量級，後來的研究已經算出精確值。</p>'
-    + '<p>至於「可能要試過極大量走不下去的部分路徑」，可以從搜尋樹的大小看出來：固定起點後，每一步最多 8 種走法，粗略的上界是 $8^{63} \\approx 7.85 \\times 10^{56}$。上界很大不代表實際一定要試那麼多，但它說明了暴力搜尋的規模可能非常大。</p>')
+    + '<p>至於「可能要試過極大量走不下去的部分路徑」，可以從搜尋樹的大小看出來：固定起點後，每一步最多 8 種走法，跳完 63 步的部分路徑最多有 $8^{63} \\approx 7.85 \\times 10^{56}$ 條，這是搜尋樹最深一層的粗略上界；把各層加起來，整棵樹的節點數不超過 $1+8+\\cdots+8^{N-1}$，也就是 $O(8^N)$（$N$ 是格數）。上界很大不代表實際一定要試那麼多，但它說明了暴力搜尋的規模可能非常大。</p>')
 
 KT_VS_DFS = (table(['', '騎士巡邏的 DFS（帶回溯）', '一般的 DFS'], [
         ['目標', '找一條每個頂點恰好走一次的路徑', '走過所有走得到的頂點'],
@@ -355,6 +355,7 @@ KT_VS_DFS = (table(['', '騎士巡邏的 DFS（帶回溯）', '一般的 DFS'], 
         ['退回時', '失敗就塗回<strong>白色</strong>，別的路徑可以再用', '塗成<strong>黑色</strong>，不會再走'],
         ['同一個頂點能不能出現在搜尋樹的不同分支', '可以', '不行'],
         ['時間', '最壞是指數時間', '$O(|V|+|E|)$'],
+        ['額外空間', '目前的路徑與遞迴堆疊，$O(N)$（$N$ 是格數）', '顏色與遞迴堆疊，$O(|V|)$'],
     ])
     + '<p>兩者都會分岔、都會遞迴返回，差別不在有沒有回溯，而在<strong>返回時有沒有把頂點的狀態撤銷</strong>。一般的 DFS 搜尋的是圖的<strong>頂點</strong>，每個頂點處理一次；騎士巡邏的 DFS 搜尋的是圖中可能的<strong>路徑</strong>，路徑的數量隨頂點數指數成長，這就是兩者時間差這麼多的原因。</p>')
 
@@ -370,12 +371,19 @@ KT_UNDO = ('<p>回溯的模式可以記成<strong>選擇 → 探索 → 撤銷</
           '少了塗回白色：別的路徑再也不能經過這一格，可能因此錯過正確的解。'])
     + '<p>一般的 DFS 也會遞迴返回，但不做撤銷，頂點走完就是黑色。</p>')
 
+PAREN_MATH = ('<p>記 $d(u)$ 為 discovery 時間、$f(u)$ 為 closing 時間，令 $I_u=[d(u),f(u)]$。對任兩個不同的頂點 $u$、$v$，下面三種情況恰好成立一種：</p>'
+    + '$$I_u\\cap I_v=\\varnothing,\\qquad I_v\\subsetneq I_u,\\qquad I_u\\subsetneq I_v.$$'
+    + '<p>不可能出現 $d(u)&lt;d(v)&lt;f(u)&lt;f(v)$ 這種交錯：$v$ 若在 $u$ 完成之前被發現，它就是 $u$ 的子孫，遞迴必須先完成 $v$ 才能回到 $u$。判斷祖先關係時最常用的形式是：在深度優先森林裡，$u$ 是 $v$ 的真祖先，若且唯若 $d(u)&lt;d(v)&lt;f(v)&lt;f(u)$。例如上面的程式輸出中，B 的 [2, 11] 包住 C 的 [3, 4]，B 就是 C 的祖先。</p>')
+
 KT_FRACTION = ('<p>設整棵搜尋樹有 $k^N$ 個節點，而我們只需要探索其中比例 $c$（$0 < c \\le 1$）的節點就能找到一個解，實際探索的節點數是 $c \\cdot k^N$。只要 $c$ 是不隨棋盤大小改變的常數，$c \\cdot k^N$ 仍然是 $O(k^N)$：探索 10% 或 0.001%，都只是把指數函數乘上一個常數，不會讓它變成多項式。</p>'
     + '<p>這段推論假設了比例 $c$ 是常數，但沒有證明這件事。如果某個搜尋策略讓需要探索的節點只跟 $N$ 成正比，比例 $c$ 就會隨 $N$ 變大而急速變小，實際的工作量也就不是指數。Warnsdorff 在實務上就很接近這種情況：它常常只要很少的回溯就找到解，但沒有人保證最壞情況也是如此。比較穩妥的讀法是：<strong>提早停止不一定能消除指數成長，尤其是最壞情況</strong>。</p>')
 
 KT_WARN = ('<p>Warnsdorff 規則是一種<strong>最受限制的先處理</strong>（most constrained first）策略。假設騎士在 U，可以去 A 或 B：A 只剩 1 個白色鄰居，B 還有 5 個。現在不去 A，之後能到 A 的路可能全被用掉，A 就永遠到不了；B 的選擇多，晚一點再去還來得及。</p>'
+    + '<p>生活中的類比是<strong>排口試</strong>：甲、乙兩位同學都能排週三上午，甲另外只剩週五最後一節有空，乙還有四個時段可選。先把週三排給甲比較保險；先排乙等於同時把甲逼到週五，之後若另一位同學也只能週五，就得回頭重排。騎士選下一格也一樣，先走剩下出口最少的格子。</p>'
     + '<p><code>orderByAvail</code> 裡數的是<strong>目前</strong>還剩幾個白色鄰居（可用度數），不是棋盤上原本的度數，所以同一格在搜尋的不同時刻，排名可能不一樣。角落與邊緣原本的走法就少（角落只有 2 種），這條規則自然會先把它們處理掉。</p>'
-    + '<p>它只改變嘗試鄰居的<strong>順序</strong>，沒有刪掉任何分支：搭配完整的回溯，還是會在必要時試遍所有可能，不會漏掉解；但最壞情況的時間仍然可能是指數。同樣的想法也用在數獨、限制滿足問題（constraint satisfaction problem，CSP）等組合搜尋問題。</p>')
+    + '<p>它只改變嘗試鄰居的<strong>順序</strong>，沒有刪掉任何分支：搭配完整的回溯，還是會在必要時試遍所有可能，不會漏掉解；但最壞情況的時間仍然可能是指數。同樣的想法也用在數獨、限制滿足問題（constraint satisfaction problem，CSP）等組合搜尋問題。</p>'
+    + '<p>這條規則只往前看一步。兩個候選格剩下的出口數相同時，<code>orderByAvail</code> 排序 <code>pair</code> 會改比 key 字串，這只是一個任意的選擇，可能把騎士帶進死路，要靠回溯才能改走另一格。</p>'
+    + '<p>有些起點甚至注定無解。把 5×5 棋盤的左上角塗黑、黑白交錯，共有 13 個黑格、12 個白格。騎士每跳一步就換一次顏色，所以走遍 25 格的路徑上，第 1、3、5、…、25 格都和起點同色，共 13 格，起點必須是黑格。騎士圖本身是連通的，從白格出發的 BFS 或 DFS 照樣能走到每一格，但找不到一條把 25 格串起來的路徑。這時 Warnsdorff 的排序幫不上忙，程式必須把所有分支都試完，才能回傳 <code>false</code>。</p>')
 
 
 def knight():
@@ -424,7 +432,8 @@ def knight():
 {figure('moveCount')}
 <p>樹的下一層，同樣有 2 到 8 種可能的走法。要檢查的位置數，就是搜尋樹的節點數。</p>
 {figure('8arrayTree')}
-<p>每個節點最多有八個子節點，節點總數很大。因為每個節點的分支數不同，可以用<strong>平均分支因子</strong>估計：節點數是 $\\frac{{k^{{N+1}}-1}}{{k-1}}$，$k$ 是這個棋盤的平均分支因子，這個式子隨 $N$ 指數成長。</p>
+<p>每個節點最多有八個子節點，節點總數很大。因為每個節點的分支數不同，可以用<strong>平均分支因子</strong>估計：節點數是 $\\frac{{k^{{N}}-1}}{{k-1}}$，$k$ 是這個棋盤的平均分支因子，這個式子隨 $N$ 指數成長。</p>
+<p>這個式子是這樣數的：搜尋樹的每個節點是一條走到一半的路徑，根（第 0 層）只有起點這一格。跳了 $d$ 步之後約有 $k^d$ 條部分路徑。棋盤有 $N$ 格，起點已經占了一格，最多再跳 $N-1$ 步，所以是第 0 層到第 $N-1$ 層，共 $N$ 層：$1+k+k^2+\\cdots+k^{{N-1}}=\\frac{{k^N-1}}{{k-1}}$。分子的 $k^N$ 來自等比級數的加總，騎士其實只跳了 $N-1$ 步。</p>
 <p>{big}</p>
 <p>問題有很多解，所以不必探索每一個節點；但實際要探索的比例只是一個常數倍，搜尋量仍然是指數成長。</p>
 {fold('「只探索一部分」為什麼還是指數', KT_FRACTION)}
@@ -491,6 +500,7 @@ def dfs_trace():
 {steps('逐步圖：其餘十個步驟', ['gendfsa', 'gendfsb', 'gendfsc', 'gendfse', 'gendfsf', 'gendfsg', 'gendfsh', 'gendfsi', 'gendfsj', 'gendfsk'])}
 <h3>括號性質</h3>
 <p>各頂點的 discovery 與 closing 時間呈現出<strong>括號性質</strong>（parenthesis property）：在深度優先樹裡，一個頂點的所有子孫，discovery 時間都比它晚、closing 時間都比它早。把 discovery 看成左括號、closing 看成右括號，任兩個頂點的區間要嘛一個包住另一個，要嘛完全不重疊。</p>
+{fold('括號性質寫成式子', PAREN_MATH)}
 {lecture_program('講義完整程式：印出 discovery、closing 與 previous', '講義 08 · DFSGraph', DFS_MAIN, OUT['dfs'],
                  note='每個頂點最後都是黑色。C 的 [3, 4] 包在 B 的 [2, 11] 裡，因為 C 是 B 的子孫；E→B 這條邊指向還是灰色的祖先 B，表示圖裡有環。', did='dx-dfs')}
 <h3>DFS 的分析</h3>
@@ -525,6 +535,26 @@ def scc():
 
 
 # ---------------------------------------------------------------- P08 shortest paths / Dijkstra
+PQ_PARAMS = ('<p>課程的宣告是 <code>priority_queue&lt;pair&lt;int, string&gt;, vector&lt;pair&lt;int, string&gt;&gt;, greater&lt;pair&lt;int, string&gt;&gt;&gt;</code>，三個模板參數依序回答三個問題：</p>'
+    + table(['參數', '回答的問題', '在 dijkstra 裡'], [
+        ['<code>T</code>：<code>pair&lt;int, string&gt;</code>', '每一筆元素是什麼型別', '一筆就是 (距離, key)。<code>pair</code> 比較時先比 <code>.first</code>，相同才比 <code>.second</code>，所以距離相同時，key 字串較小的先出來。'],
+        ['<code>Container</code>：<code>vector&lt;…&gt;</code>', '元素存在哪裡', '底層容器，內部維護成 heap。它要能在常數時間跳到第 $i$ 個元素（隨機存取），並提供 <code>front()</code>、<code>push_back()</code>、<code>pop_back()</code>：<code>vector</code>（預設）和 <code>deque</code> 可以；<code>list</code> 不能隨機存取，<code>array</code> 大小固定，都不行。'],
+        ['<code>Compare</code>：<code>greater&lt;…&gt;</code>', '誰優先', '決定 <code>top()</code> 是哪一筆，見下一段。'],
+    ])
+    + '<p>容易搞反的是 <code>greater</code>。<code>Compare(a, b)</code> 為 true，表示 <code>a</code> 在比較順序裡排在 <code>b</code> 前面，而 <code>top()</code> 給的是排在<strong>最後</strong>的那一筆。預設的 <code>less</code> 讓小的排前面，<code>top()</code> 就是最大值；<code>greater</code> 讓大的排前面，<code>top()</code> 就是最小值，這就是 min-heap。例如推入 (5, "A")、(2, "C")、(2, "B")，取出的順序是 (2, "B")、(2, "C")、(5, "A")。</p>'
+    + '<p>模板參數按位置填寫，想自訂第三個參數，就得把第二個參數也寫出來，即使它是預設的 <code>vector</code>。</p>')
+
+DIJ_PROOF = ('<p>記 $d(v)$ 為程式存的 <code>distance</code>，$\\delta(v)$ 為從起點 $s$ 到 $v$ 真正的最短距離。程式只在找到一條實際走得通的路時才改 <code>distance</code>，所以隨時都有 $\\delta(v)\\le d(v)$。要證明的是：<strong>頂點第一次被取出、加入 <code>visited</code> 時，$d(u)=\\delta(u)$</strong>。</p>'
+    + '<p>用歸納法。第一個取出的是起點，$d(s)=0=\\delta(s)$。假設先前加入 <code>visited</code> 的頂點都已經正確，現在取出 $u$。取一條從 $s$ 到 $u$ 的最短路徑，令 $x$ 是這條路上第一個不在 <code>visited</code> 裡的頂點（可能就是 $u$ 本身），$y$ 是它的前一個頂點。$y$ 已在 <code>visited</code> 裡、距離正確，處理 $y$ 時鬆弛過 $y\\to x$，所以 $d(x)\\le\\delta(y)+w(y,x)=\\delta(x)$，也就是 $d(x)=\\delta(x)$。於是</p>'
+    + '$$d(u)\\;\\le\\; d(x)\\;=\\;\\delta(x)\\;\\le\\;\\delta(u)\\;\\le\\; d(u).$$'
+    + '<p>第一個 $\\le$：$x$ 還沒被取出，佇列裡有它距離 $d(x)$ 的那一筆，而優先佇列先取出了 $u$。第二個 $\\le$：從 $x$ 沿最短路徑走到 $u$，<strong>只會加上非負的權重</strong>，這正是需要非負權重的地方。頭尾都是 $d(u)$，中間只能全部相等，所以 $d(u)=\\delta(u)$。</p>'
+    + '<p>因為定案的距離不會再變，程式鬆弛時可以直接跳過 <code>visited</code> 裡的鄰居。如果有負權重的邊，第二個 $\\le$ 不再成立，已經定案的頂點之後可能才出現更短的路。</p>')
+
+ROUTING = ('<p>Dijkstra 每取出一個頂點，就要讀它的鄰居與連線成本，所以執行計算的那台路由器必須掌握整張要計算的圖。課文設想每台路由器都以自己為起點各跑一次，於是每台都需要全圖。</p>'
+    + '<p>實際的網路會限制地圖的範圍。開放最短路徑優先（Open Shortest Path First，OSPF）協定確實讓路由器跑 Dijkstra，但詳細的拓撲只在一個區域（area）內維護；不同的自治系統（autonomous system，AS）之間，則由邊界閘道協定（Border Gateway Protocol，BGP）交換哪些網段走得到、會經過哪些 AS，再依各自的政策選路。</p>')
+
+EX1_NEG = ('<p>如果拿掉這個檢查，讓 <code>visited</code> 版的 dijkstra 照樣跑，頂點定案的順序是 A(0)、B(2)、D(4)、F(6)、C(7)、E(9)、G(2)。處理 C 時才發現 A → C → D 只要 $7+(-5)=2$，但 D 早已以 4 定案，這次改善被跳過，連帶 F 也停在 6（正確是 2 和 4）。G 不同：處理 E 時 G 還沒定案，所以能從 10 改成 $9+(-7)=2$，結果正確。這正是證明裡「只會加上非負權重」那一步失效的樣子。</p>')
+
 def dij_intro():
     q = quiz('qBfsShortest', 'QUIZ · BFS 為什麼找得到最短路徑', '為什麼在沒有權重的圖上，BFS 保證找到最短路徑？', [
         (True, '它先探索完所有距離起點 k 的頂點，才前進到距離 k+1 的頂點。', 'BFS 一圈一圈往外擴散，第一次碰到目標時，走的一定是最短的路徑。'),
@@ -545,6 +575,7 @@ def dij_intro():
 <p>為了記錄從起點到每個目的地的總成本，我們使用 <code>Vertex</code> 類別的 <code>distance</code>，它存著目前已知、從起點到這個頂點的最小總權重。演算法對圖中每個頂點各迭代一次，但迭代的順序由<strong>優先佇列</strong>（priority queue）控制，決定順序的值就是 distance。</p>
 <p>優先佇列和佇列一樣，從前端取出項目；但項目在佇列裡的邏輯順序由優先權決定，優先權最高的在最前面、最低的在最後面。所以放進一個新項目時，它可能一路移到最前面。</p>
 <p>頂點剛建立時，distance 設成一個非常大的數。理論上應該設成無限大，實務上只要設成比問題中任何真實距離都大的數，課程的標頭用的是 <code>INT_MAX</code>。C++ 用標準的 <code>priority_queue</code> 當作 min-heap：它存 <code>(distance, key)</code> 的 pair，加上 <code>greater&lt;&gt;</code> 之後，每次都先取出距離最小的那一筆。</p>
+{fold('priority_queue 的三個模板參數', PQ_PARAMS)}
 <div class="info-box warm">
     <span class="info-label">前提：權重不可為負</span>
     Dijkstra 的正確性要求每條邊的權重都<strong>不是負數</strong>；權重為 0 的邊沒有問題。負權重的邊可能在某個頂點已經被當成確定之後，才顯示出一條更短的路，貪婪的證明就不再成立。這不代表程式一定會跑不停，而是結果不再有保證。課程的實作會拒絕負權重。
@@ -568,7 +599,7 @@ def dij_run():
     return f'''<h3>講義的 dijkstra</h3>
 {listing('講義程式：dijkstra', '講義 08 · dijkstra', DIJKSTRA)}
 <p>本課程的 C++ 實作使用 <strong>lazy 優先佇列</strong>。鬆弛（relaxation）讓某個距離變小時，直接推入一筆新的 <code>(distance, key)</code>，不去 heap 裡找舊的那一筆；之後舊的、比較大的那一筆到了最上面，演算法認出它已經過期，直接略過。</p>
-<p>因此同一個頂點可能在優先佇列裡有好幾筆。每一筆都同時帶著暫定距離與頂點的 key，取出最小的那筆時，仍然知道要處理哪個頂點。取出 <code>(queuedDistance, key)</code> 之後，先看 <code>key</code> 是否已經在 <code>visited</code> 裡；在的話，表示更早、更小的那一筆已經讓它的距離確定，這一筆就是過期的，直接略過，不掃描它的相鄰 map。</p>
+<p>因此同一個頂點可能在優先佇列裡有好幾筆。每一筆都同時帶著暫定距離與頂點的 key，取出最小的那筆時，仍然知道要處理哪個頂點。佇列裡的距離是<strong>推入當時</strong>的候選值，頂點的 <code>distance</code> 則是<strong>目前</strong>已知的最佳值，兩者不一定相同。取出最上面的那一筆、用 <code>top.second</code> 拿到 key 之後，先看這個 key 是否已經在 <code>visited</code> 裡；在的話，表示更早、更小的那一筆已經讓它的距離確定，這一筆就是過期的，直接略過，不掃描它的相鄰 map。</p>
 <p>這個版本沒有 <code>changePriority()</code>。每次成功的鬆弛只做一次 heap push，所以最多推入 $O(|E|)$ 筆，取出的次數也一樣。標頭裡的版本在一開始還會把每個頂點的距離重設為 <code>INT_MAX</code>，並檢查每條邊的權重：</p>
 {snippet('graph_algos.hpp · dijkstra 開頭的重設與檢查', HEADER_DIJ_CHECK, kind='fragment')}
 <h3>在路由圖上追蹤 Dijkstra</h3>
@@ -580,17 +611,19 @@ def dij_run():
 {lecture_program('講義完整程式：每個頂點的距離與 previous', '講義 08 · dijkstra', DIJ_MAIN, OUT['dij'],
                  note='格式是「頂點: 距離 (previous)」。w 的直達成本是 5，最後降到 3，走的是 u→x→y→w。', did='dx-dij')}
 <p>現在每個頂點都存著從 <code>u</code> 出發的<strong>最短</strong>路徑長度，沿 <code>previous</code> 往回走就能重建那條路徑。標頭的 <code>findPath</code> 做的就是這件事：從終點沿 previous 走回起點，再把結果反轉。</p>
+{fold('為什麼取出時距離就確定了：正確性的證明', DIJ_PROOF)}
 {listing('課程標頭的 findPath', 'pythonds3/cppds/graph_algos.hpp · findPath', HEADER_FINDPATH, kind='header')}
 {lecture_program('講義完整程式：用 findPath 取出 u 到 z 的路徑', '講義 08 · dijkstra + findPath', DIJ_PATH_MAIN, OUT['dij_path'],
                  note='u 到 z 的最短路徑經過 x 和 y，總長 1 + 1 + 1 = 3。')}
 <p>網際網路上實際傳送訊息時，用的是其他找最短路徑的演算法。在網際網路上用 Dijkstra 的一個問題是：演算法執行時需要整張圖的完整表示，也就是每台路由器都要有網際網路上所有路由器的完整地圖。實際上並非如此，其他變形的演算法讓每台路由器邊走邊認識這張圖。</p>
+{fold('為什麼需要完整的地圖、實際網路怎麼做', ROUTING)}
 <h3>Dijkstra 的分析</h3>
-<p>在 lazy 的 C++ 實作中，重設所有頂點的距離花 $O(|V|)$，一開始只推入 <code>(0, start)</code>。掃描相鄰 map 時，每條有向邊只在有效的展開中被檢查一次。每次成功的鬆弛新增一筆 heap 項目，所以最多 $O(|E|)$ 次 push 與 pop。一次 heap 操作花 $O(\\log |E|) = O(\\log |V|)$（在這種簡單、沒有重複邊的圖上 $|E| \\le |V|^2$），有序 map 查詢頂點也是同樣的對數。總時間是 $O((|V|+|E|)\\log |V|)$，空間（含過期的項目）是 $O(|V|+|E|)$。</p>
+<p>在 lazy 的 C++ 實作中，重設所有頂點的距離花 $O(|V|)$，一開始只推入 <code>(0, start)</code>。掃描相鄰 map 時，每條有向邊只在有效的展開中被檢查一次。每次成功的鬆弛新增一筆 heap 項目，加上起點那一筆，push 不超過 $|E|+1$ 次；每一筆最後都會被取出，pop 的次數相同，所以最多 $O(|E|)$ 次 push 與 pop。一次 heap 操作花 $O(\\log |E|) = O(\\log |V|)$（在這種簡單、沒有重複邊的圖上 $|E| \\le |V|^2$），有序 map 查詢頂點也是同樣的對數。總時間是 $O((|V|+|E|)\\log |V|)$，空間（含過期的項目）是 $O(|V|+|E|)$。</p>
 {q}
 <h3>練習 1：負權重的前提</h3>
 {ex1}
 {fold('實際執行練習 1 的圖', snippet('練習 1 · 把含負權重的圖交給 dijkstra', EX1_SUPP, OUT['ex1'], kind='run',
-      note='dijkstra 在重設距離的迴圈裡就看到 C→D 的權重 −5，丟出 invalid_argument，catch 印出例外的訊息。'))}'''
+      note='dijkstra 在重設距離的迴圈裡就看到 C→D 的權重 −5，丟出 invalid_argument，catch 印出例外的訊息。') + EX1_NEG)}'''
 
 
 # ---------------------------------------------------------------- P09 Prim
@@ -682,6 +715,7 @@ def reference_extra():
         ['權重限制', '<span class="worst">不可為負</span>', '可以為負'],
         ['有向／無向', '都可以', '無向圖'],
     ])
+    dij_prim += ('<p>Dijkstra 處理頂點時只沿著出邊鬆弛，完全遵守箭頭方向，所以有向圖也適用。Prim 直接搬到有向圖上就會出錯：從 A 出發，邊是 A→B 權重 2、A→C 權重 3、C→B 權重 1。照 Prim 每次選最便宜的跨界邊，先選 A→B，再選 A→C，總權重 5；但選 A→C 和 C→B 只要 4。先到 B 無法反向走回 C，貪婪的選擇就失準了。有向圖上「從根出發、到達每個頂點、總權重最小」的問題稱為最小樹形圖（minimum spanning arborescence），要用 Chu–Liu/Edmonds 演算法。</p>')
     return fold('BFS 與 DFS 行為對照', bfs_dfs) + fold('Dijkstra 與 Prim 的差異', dij_prim)
 
 

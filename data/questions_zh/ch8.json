@@ -27,12 +27,12 @@
   {"answer": "A, B, D, C", "correct": false, "feedback": "有邊 C→D，C 必須排在 D 前面。"},
   {"answer": "D, B, C, A", "correct": false, "feedback": "這是把所有邊反過來的順序，每條邊都變成由後指向前。"}
  ]},
-{"question": "lazy 版的 dijkstra 從優先佇列取出 (5, \"w\")，但 w 目前存的 distance 是 3。程式接下來做什麼？",
+{"question": "dijkstra 從優先佇列取出 (5, \"w\")，但 w 早先已經以距離 3 定案、加進 visited。程式接下來做什麼？",
  "answers": [
-  {"answer": "略過這一筆，不掃描 w 的鄰居", "correct": true, "feedback": "正確。5 > 3 表示這筆已經被後來的鬆弛取代，是過期的項目，continue 直接跳過。"},
+  {"answer": "略過這一筆，不掃描 w 的鄰居", "correct": true, "feedback": "正確。w 已在 visited 裡，距離 3 不會再改變，這一筆是被後來的鬆弛取代的過期項目，continue 直接跳過。"},
   {"answer": "把 w 的 distance 改回 5", "correct": false, "feedback": "距離只會變小。3 是目前已知更短的路，不會被舊的候選值蓋掉。"},
-  {"answer": "用 5 重新鬆弛 w 的所有鄰居", "correct": false, "feedback": "用過期的距離鬆弛不會讓任何距離變得更小，所以程式直接略過。"},
-  {"answer": "丟出 invalid_argument", "correct": false, "feedback": "過期項目是 lazy 寫法的正常現象，不是錯誤；只有負權重才會丟出例外。"}
+  {"answer": "用 5 重新鬆弛 w 的所有鄰居", "correct": false, "feedback": "w 的鄰居在 w 以 3 定案時已經鬆弛過；用比較大的 5 再算一次不會讓任何距離變小，所以程式直接略過。"},
+  {"answer": "丟出 invalid_argument", "correct": false, "feedback": "過期項目是 lazy 寫法的正常現象，不是錯誤。dijkstra 只在起點不在圖中或有負權重的邊時丟出例外，而且都在開始走訪之前。"}
  ]},
 {"question": "prim 與 dijkstra 的程式幾乎相同。鬆弛邊 (u, v) 時，prim 拿來和 v 目前的 distance 比較的是什麼？",
  "answers": [
